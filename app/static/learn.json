@@ -1,0 +1,99 @@
+{
+ "process": [
+  {"title": "1. Plan", "text": "Write one question you can answer, such as \"Who runs this website, and since when?\" \"Find everything about this person\" is not a question, and it leads to collecting things you have no reason to hold.", "app": "Open a case. The purpose is your question, and the scope is your fence."},
+  {"title": "2. Collect", "text": "Start from what you know and gather from several sources. Save what you find when you find it, because pages change and disappear.", "app": "Run a lookup. Every raw response is saved with the time and a hash."},
+  {"title": "3. Process", "text": "Sort what you collected. Remove duplicates, note dates, and separate what a source says from what you assume.", "app": "Use the status filters, and read the Coverage table to see which sources did not answer."},
+  {"title": "4. Analyze", "text": "Ask what else could explain the facts. Look for evidence against your idea, not only for it. Give each conclusion a confidence level.", "app": "Settle conflicts first, then confirm leads. Record your reasoning as a note."},
+  {"title": "5. Report", "text": "Answer the question, show the evidence, and state what you could not confirm. Leave out personal details the reader does not need.", "app": "Download the report. It lists conflicts and gaps as well as findings."},
+  {"title": "6. Review", "text": "Did you answer the question? If yes, stop. If not, decide which single new fact would help most, and go round again.", "app": "Use \"What to do next\" on a lookup. Delete the case when you no longer need it."}
+ ],
+ "rating": [
+  ["A to E", "How reliable the source is. A is an official register. C is a data collector that may be out of date. E is known to be wrong often."],
+  ["1 to 5", "How well this one fact is confirmed. 1 means independent sources agree. 4 means it is doubtful or disputed."],
+  ["Origin", "Where the data was first recorded. Ten sites that copy one register are one origin, so they cannot confirm each other."]
+ ],
+ "playbooks": [
+  {"title": "Check a website", "start": "A domain name", "question": "Who runs this site, and is its story believable?", "steps": [
+   ["Look up the domain", "Registration date, name servers, mail setup, subdomains", "Compare the registration date with how long the business says it has existed"],
+   ["Look up the main IP address", "Hosting company and network", "Shared hosting is normal. Do not link sites only because they share an address"],
+   ["Open it in the Wayback Machine (Toolbox)", "What the site said in the past", "Look for old names, addresses and contact details"],
+   ["Look up the company named on the site", "Legal name, country, status", "Do the address and founding year match the site?"]],
+   "stop": "Stop when two independent sources support who runs it, or when you have shown that this cannot be confirmed."},
+  {"title": "Check a suspicious email", "start": "A message you received", "question": "Is this message what it claims to be?", "steps": [
+   ["Paste the headers into a header analyzer (Toolbox)", "The server that really sent it", "Trust the earliest server run by a provider you know. Senders can fake the rest"],
+   ["Look up the sender's domain", "Age, DMARC policy, danger flags", "A domain registered days ago is a warning sign"],
+   ["Look up the sending IP address", "Network and attack reports", "Does the sender's company really use this network?"],
+   ["Look up the domain of any link, without opening it", "Danger flags and past scans", "Write it as example[.]com in your notes"]],
+   "stop": "Stop when you can say safe, suspicious or malicious, with two reasons. Then report it to your provider."},
+  {"title": "Research a company", "start": "A company name", "question": "Is this a real company in good standing?", "steps": [
+   ["Look up the exact legal name", "LEI, country, status, contracts", "Choose the right entity from the candidates first"],
+   ["Check the national register (Toolbox)", "Officers, address, filings", "This is the official record, so it outranks directories"],
+   ["Search sanctions lists, including aliases (Toolbox)", "Possible matches", "A name match is only a lead. Compare address and registration number"],
+   ["Search CourtListener (Toolbox)", "Lawsuits and bankruptcies", "Being sued is not the same as losing"],
+   ["Look up the official website", "Domain age and setup", "Use the website playbook"]],
+   "stop": "Stop when identity, status and sanctions are each confirmed or marked as unconfirmed."},
+  {"title": "Follow a username", "start": "A username in a legitimate case", "question": "Which accounts belong to the same person?", "steps": [
+   ["Look up the username", "Public accounts with that name", "The same name on two sites proves nothing by itself"],
+   ["Look for linked accounts", "Accounts the owner connected", "A signed proof or a link in both directions is strong. One-way links are weaker"],
+   ["Compare join dates, languages and topics", "Support or contradiction", "Write down what does not fit"],
+   ["Confirm other hits by hand (WhatsMyName, Toolbox)", "More possible accounts", "Expect false hits"]],
+   "stop": "Stop when your question is answered. Do not collect family, health, beliefs or home address on the way."},
+  {"title": "Triage a security alert", "start": "An IP address, domain or hash from a log", "question": "Is this a threat to us, and how urgent is it?", "steps": [
+   ["Look up the indicator", "Network, attack reports, danger flags", "Separate \"scans everyone\" from \"is after us\""],
+   ["Check the dates", "Whether reports are current", "Addresses change hands. Old reports mislead"],
+   ["Look up any CVE involved, or paste a list into CVE triage", "Exploitation and severity", "Known exploited comes first, whatever the score"],
+   ["Map the behaviour in MITRE ATT&CK (Toolbox)", "What usually comes next", "Use it to decide what to search for in your own logs"]],
+   "stop": "Stop when you can choose to block, watch or close it, and can say why."},
+  {"title": "Find where a photo was taken", "start": "A photo you are allowed to examine", "question": "Where and when was this taken?", "steps": [
+   ["Read the metadata on your own computer (ExifTool, Toolbox)", "Time, camera, sometimes location", "Metadata can be missing or edited"],
+   ["Search for older copies (TinEye, Toolbox)", "The earliest known version", "An old copy can disprove a \"today\" claim at once"],
+   ["List visible clues: signs, roads, plants, skyline", "A region to search", "Write the clues down before you start guessing"],
+   ["Look up the coordinates you suspect", "Address, landmarks, elevation, daylight", "Match at least three fixed features"],
+   ["Check shadows and past weather (Toolbox)", "The time of day", "Shadows that do not fit mean the claimed time is wrong"]],
+   "stop": "Stop if it shows a private home or a minor, unless that is the authorized purpose."},
+  {"title": "Trace a crypto scam payment", "start": "An address from a victim's records", "question": "Where did the money go?", "steps": [
+   ["Look up the address", "Balance, activity, sanctions, ransomware reports", "Check every character against the victim's own record"],
+   ["Read scam reports (Chainabuse, Toolbox)", "Other victims", "Reports are unverified"],
+   ["Follow large payments in an explorer (Toolbox)", "The exchange that received them", "Labels are estimates. Mixing services break the trail"]],
+   "stop": "Stop at the exchange. Only police or a court can ask it who owns an account. Give the victim the record to report."},
+  {"title": "Check a vehicle before buying", "start": "A VIN", "question": "Does the vehicle match its advert?", "steps": [
+   ["Look up the VIN", "Make, model, year, factory, recalls", "A failed check digit usually means a typing mistake"],
+   ["Run NICB VINCheck and NHTSA recalls (Toolbox)", "Theft, total loss, open recalls", "No record is not proof of a clean history"],
+   ["Compare with the advert and the plate on the car", "Mismatches", "Check that the VIN is the same everywhere on the car"]],
+   "stop": "Stop at the vehicle. Finding out who owned it is a different question, with legal limits."}
+ ],
+ "before": ["What question am I answering, and who asked it?", "Am I allowed to look here, under the law, the site's terms and my agreement?", "Is there a less intrusive way to find out?", "Who could be hurt if this leaked, or if I am wrong?", "Would I be comfortable explaining this search to the person, or to a judge?"],
+ "boundaries": {
+  "fine": ["Reading pages anyone can see without an account", "Using official registers, court records and published data", "Researching your own domains, accounts and devices", "Archiving a public page as evidence", "Saying \"I could not confirm this\""],
+  "pause": ["The subject is a private person, not an organization or public official", "The subject may be under 18", "You found health, religion, sexuality, politics or immigration details", "The data came from a breach or a leak", "You would need an account, a fake profile or a group invitation to see it", "Many harmless facts are adding up to a map of someone's life", "You want to monitor someone over time", "The information could reveal where someone is now"],
+  "stop": ["Using a password, session or account that is not yours", "Getting around a login, paywall or technical block", "Triggering password resets to see which accounts exist", "Pretending to be someone else to get phone, bank or medical records", "Sending tracking links or malware", "Scanning or testing systems without written permission", "Identifying strangers with face search", "Publishing someone's home address or private details", "Helping someone find a person who may be hiding from them"]
+ },
+ "laws": ["This is general information, not legal advice. Rules differ by country and state, so check yours.", "United States: the CFAA covers unauthorized computer access. The FCRA limits background data used for jobs, credit or housing. The DPPA protects driver and vehicle records. The GLBA bans tricking banks into giving out customer data.", "European Union and United Kingdom: the GDPR applies to public personal data too. You need a lawful reason, and should collect as little as possible and delete it on time.", "Some places require a private investigator's license for paid work."],
+ "scenarios": [
+  ["A breach list shows your subject's old password. Trying it would confirm the account is theirs.", "Stop. Logging in with someone else's password is unauthorized access, even if it works and even if you only look. Note that the breach exists and confirm the account another way."],
+  ["A client asks you to find their former partner's new address, \"to return some belongings\".", "Stop and question it. The person may have moved to be safe. Decline, or offer to go through a lawyer or the court, which can pass on messages without revealing an address."],
+  ["You find a company's customer files in an open cloud folder.", "Do not download or browse them. Open does not mean permitted. Note the address and time, then tell the company or your national cyber security center."],
+  ["A subject's profile is private, but a fake friend request would probably work.", "Pause. Most platforms ban fake accounts, and deception can make evidence unusable. Many licensed professionals may not do it at all. Get written legal advice first, or leave it out."],
+  ["Three websites say the same person owns a business. All three cite one directory.", "That is one origin, not three. Report it as a lead, and check the official register."],
+  ["While confirming an employer, you notice posts about the person's illness.", "Leave it out. It does not answer your question, and recording it creates a risk for both of you."]
+ ],
+ "practice": [
+  {"title": "Your first domain", "name": "Practice: python.org", "purpose": "Find out when python.org was registered and who hosts it", "scope": "python.org", "target": "python.org", "type": "domain", "look": ["Which name servers are confirmed by two origins?", "Why are most subdomains only leads?", "How old is the domain, and when was it first archived?"]},
+  {"title": "Why locations mislead", "name": "Practice: a public DNS server", "purpose": "Learn how reliable IP address locations are", "scope": "8.8.8.0/24\nAS15169\ndns.google", "target": "8.8.8.8", "type": "ip", "look": ["Do the sources agree on the city? Why not?", "What does \"anycast\" mean for the answer?", "Which facts come from an official registry?"]},
+  {"title": "Conflicting company facts", "name": "Practice: Apple Inc.", "purpose": "Compare official and crowd-sourced company records", "scope": "Apple Inc.", "target": "Apple Inc.", "type": "company", "look": ["Do sources agree on the founding year?", "Which would you report, and why?", "Which candidate entities are not the company you meant?"]},
+  {"title": "How urgent is this flaw?", "name": "Practice: Log4Shell", "purpose": "Decide how urgently a famous vulnerability needs patching", "scope": "CVE-2021-44228", "target": "CVE-2021-44228", "type": "cve", "look": ["Who confirms it is being exploited?", "Why might Red Hat's score differ from NVD's?", "Does public exploit code change your decision?"]},
+  {"title": "Read a place", "name": "Practice: Eiffel Tower", "purpose": "Learn what coordinates alone can tell you", "scope": "48.85840,2.29450", "target": "48.8584, 2.2945", "type": "place", "look": ["Which landmarks are closest?", "When is it daylight there today?", "What would you still need to prove a photo was taken here?"]}
+ ],
+ "words": [
+  ["Pivot", "Using one fact you found as the starting point for the next search."],
+  ["Corroborate", "Confirm a fact with a second source that did not copy the first."],
+  ["Passive", "Reading what others have published, without touching the target's systems."],
+  ["Active", "Contacting the target's systems, such as scanning. It usually needs written permission."],
+  ["Indicator", "A technical clue to malicious activity, such as an address or file hash."],
+  ["Chain of custody", "A record of who collected evidence, when, and that it has not changed."],
+  ["OPSEC", "Protecting yourself and your investigation from being noticed or exposed."],
+  ["Sock puppet", "An account under an invented identity. Often against platform rules, and sometimes illegal."],
+  ["Doxing", "Publishing someone's private details to expose or harm them."],
+  ["False positive", "A result that looks like a match but is not."]
+ ]
+}

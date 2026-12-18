@@ -1,0 +1,225 @@
+# Free sites to check by hand. Format: name | access | address | fill-in address or - | note
+# access: open = no account, account = free account, limited = free with a cap (an upgrade may be sold; never needed here)
+# Never add a site that needs payment. app/toolbox.py refuses unknown access values and known paid sites.
+
+## Domain or website | domain
+DNSDumpster | limited | https://dnsdumpster.com/ | - | DNS records and a network map
+ViewDNS | limited | https://viewdns.info/ | - | Reverse IP, IP history and more
+ICANN Lookup | open | https://lookup.icann.org/ | https://lookup.icann.org/en/lookup?name={q} | Official registration data
+crt.sh | open | https://crt.sh/ | https://crt.sh/?q={q} | Certificates, which reveal subdomains
+urlscan.io | open | https://urlscan.io/ | https://urlscan.io/domain/{q} | Screenshots and past scans. New scans are public by default.
+VirusTotal | open | https://www.virustotal.com/ | https://www.virustotal.com/gui/domain/{q} | Reputation and related files. Uploads are shared.
+Wayback Machine | open | https://web.archive.org/ | https://web.archive.org/web/*/{q} | Old versions of pages
+Save a page to the Wayback Machine | open | https://web.archive.org/save | - | Makes a dated, public, third-party copy
+archive.today | open | https://archive.ph/ | https://archive.ph/{q} | A second public archive
+BuiltWith | limited | https://builtwith.com/ | https://builtwith.com/{q} | Technology a site uses
+Web Check | open | https://web-check.as93.net/ | - | One-page summary. Contacts the site itself.
+CentralOps Domain Dossier | limited | https://centralops.net/co/DomainDossier.aspx | - | Registration, DNS and service checks
+MXToolbox | limited | https://mxtoolbox.com/SuperTool.aspx | - | Mail setup and blocklists
+Google Admin Toolbox Dig | open | https://toolbox.googleapps.com/apps/dig/ | - | DNS lookups in the browser
+DNSViz | open | https://dnsviz.net/ | https://dnsviz.net/d/{q}/dnssec/ | Draws DNS security problems
+SSL Labs | open | https://www.ssllabs.com/ssltest/ | - | Grades encryption. Contacts the site, so only test what you may test.
+Mozilla HTTP Observatory | open | https://developer.mozilla.org/en-US/observatory | - | Grades security headers. Contacts the site.
+Google Safe Browsing status | open | https://transparencyreport.google.com/safe-browsing/search | - | Is the site flagged by Google?
+
+## IP address or network | ip asn
+Shodan | limited | https://www.shodan.io/ | https://www.shodan.io/host/{q} | Open services seen by Shodan
+Censys | limited | https://search.censys.io/ | https://search.censys.io/hosts/{q} | A second, independent internet scan
+GreyNoise | limited | https://viz.greynoise.io/ | https://viz.greynoise.io/ip/{q} | Is this address scanning everyone?
+AbuseIPDB | open | https://www.abuseipdb.com/ | https://www.abuseipdb.com/check/{q} | Crowd-sourced abuse reports
+Cisco Talos | open | https://talosintelligence.com/ | https://talosintelligence.com/reputation_center/lookup?search={q} | Reputation and mail volume
+RIPEstat | open | https://stat.ripe.net/ | https://stat.ripe.net/{q} | Routing history and ownership
+Hurricane Electric BGP Toolkit | open | https://bgp.he.net/ | - | Who runs a network and its neighbours
+BGP.Tools | open | https://bgp.tools/ | - | Live routing view
+PeeringDB | open | https://www.peeringdb.com/ | - | Networks describe themselves
+Tor Metrics Relay Search | open | https://metrics.torproject.org/rs.html | https://metrics.torproject.org/rs.html#search/{q} | Is it a Tor relay?
+ExoneraTor | open | https://metrics.torproject.org/exonerator.html | - | Was it a Tor relay on a past date?
+Spamhaus | open | https://check.spamhaus.org/ | - | Why an address is blocked
+Cloudflare Radar | open | https://radar.cloudflare.com/ | - | Internet outages and traffic trends
+
+## Email address | email
+Have I Been Pwned | open | https://haveibeenpwned.com/ | - | Which breaches include an address. The website is free.
+Mozilla Monitor | open | https://monitor.mozilla.org/ | - | Breach check for your own address
+Epieos | limited | https://epieos.com/ | - | Public accounts linked to an address
+OpenPGP key server | open | https://keys.openpgp.org/ | https://keys.openpgp.org/search?q={q} | Published encryption keys
+Gravatar | open | https://gravatar.com/ | - | Public profile tied to an address
+Google message header analyzer | open | https://toolbox.googleapps.com/apps/messageheader/ | - | Trace the path an email took
+MHA header analyzer | open | https://mha.azurewebsites.net/ | - | Microsoft's header reader
+
+## Username | username
+WhatsMyName | open | https://whatsmyname.app/ | - | Checks hundreds of sites. Confirm every hit by hand.
+Maigret | open | https://github.com/soxoj/maigret | - | Run-it-yourself username search
+Sherlock | open | https://github.com/sherlock-project/sherlock | - | Run-it-yourself username search
+Namechk | open | https://namechk.com/ | - | Where a name is taken
+KnowEm | limited | https://knowem.com/ | - | Where a name is taken
+Reddit search | open | https://www.reddit.com/search/ | https://www.reddit.com/user/{q}/ | Public posts by an account
+GitHub search | open | https://github.com/search | https://github.com/search?q={q}&type=users | Public code and profiles
+Wikimedia global account | open | https://meta.wikimedia.org/wiki/Special:CentralAuth | https://meta.wikimedia.org/wiki/Special:CentralAuth/{q} | Editing history across wikis
+
+## Person | -
+! Use only for a lawful purpose tied to your case. Records mix up people who share a name. Never use them for decisions about jobs, credit or housing. Leave relatives and children out unless they are truly part of the question.
+VA Gravesite Locator | open | https://gravelocator.cem.va.gov/ | - | US veterans' burials
+Find a Grave | open | https://www.findagrave.com/ | - | Burial records
+FamilySearch | account | https://www.familysearch.org/ | - | Historical records
+Federal inmate locator | open | https://www.bop.gov/inmateloc/ | - | US federal prisoners since 1982. Match the date of birth, not just the name.
+NSOPW | open | https://www.nsopw.gov/ | - | Official US sex offender registry. Misusing it to harass is a crime.
+Interpol notices | open | https://www.interpol.int/How-we-work/Notices/Red-Notices/View-Red-Notices | - | Public wanted notices
+FBI wanted list | open | https://www.fbi.gov/wanted | - | Report sightings to police. Do not approach anyone.
+NamUs | open | https://namus.nij.ojp.gov/ | - | US missing and unidentified persons
+ORCID | open | https://orcid.org/ | https://orcid.org/orcid-search/search?searchQuery={q} | Researchers, in their own words
+
+## Phone number | phone
+FCC robocall complaints | open | https://opendata.fcc.gov/ | - | US complaint data
+FreeCarrierLookup | limited | https://freecarrierlookup.com/ | - | Current carrier and line type
+NANPA | open | https://www.nanpa.com/ | - | Who was assigned a US or Canadian number block
+ITU national numbering plans | open | https://www.itu.int/oth/T0202.aspx?parent=T0202 | - | Official numbering rules by country
+
+## Company or charity | company
+OpenCorporates | limited | https://opencorporates.com/ | https://opencorporates.com/companies?q={q} | Company registers worldwide
+GLEIF | open | https://search.gleif.org/ | https://search.gleif.org/#/search/simpleSearch={q} | Official legal entity identifiers
+SEC full-text search | open | https://www.sec.gov/edgar/search/ | https://www.sec.gov/edgar/search/#/q={q} | US filings since 2001
+UK Companies House | open | https://find-and-update.company-information.service.gov.uk/ | https://find-and-update.company-information.service.gov.uk/search?q={q} | Official UK register, with officers and filings
+EU Business Registers | open | https://e-justice.europa.eu/ | - | Doorway to national registers. Some documents cost money; skip those.
+Corporations Canada | open | https://ised-isde.canada.ca/cc/lgcy/fdrlCrpSrch.html | - | Official federal register
+Australia ABN Lookup | open | https://abr.business.gov.au/ | https://abr.business.gov.au/Search/ResultsActive?SearchText={q} | Official business numbers
+OCCRP Aleph | limited | https://aleph.occrp.org/ | https://aleph.occrp.org/search?q={q} | Records gathered by investigative reporters
+ICIJ Offshore Leaks | open | https://offshoreleaks.icij.org/ | https://offshoreleaks.icij.org/search?q={q} | Being listed is not evidence of wrongdoing
+LittleSis | open | https://littlesis.org/ | https://littlesis.org/search?q={q} | Links between people and organizations
+Open Ownership Register | open | https://www.openownership.org/ | - | Who really owns companies
+ProPublica Nonprofit Explorer | open | https://projects.propublica.org/nonprofits/ | https://projects.propublica.org/nonprofits/search?q={q} | US charity tax filings
+IRS exempt organizations | open | https://apps.irs.gov/app/eos/ | - | Official US nonprofit status
+UK Charity Commission | open | https://register-of-charities.charitycommission.gov.uk/ | - | Official register for England and Wales
+USPTO trademarks | open | https://tmsearch.uspto.gov/ | - | US trademark owners
+WIPO Global Brand Database | open | https://branddb.wipo.int/ | - | Trademarks worldwide
+Google Patents | open | https://patents.google.com/ | https://patents.google.com/?q={q} | Inventors and owners
+Better Business Bureau | open | https://www.bbb.org/ | https://www.bbb.org/search?find_text={q} | Complaints. Ratings are BBB's opinion.
+
+## Sanctions and exclusions | company crypto
+OFAC sanctions search | open | https://sanctionssearch.ofac.treas.gov/ | - | US list, with near matches and aliases
+UN consolidated list | open | https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list | - | UN Security Council
+UK sanctions list | open | https://www.gov.uk/government/publications/the-uk-sanctions-list | - | Official UK list
+EU sanctions map | open | https://www.sanctionsmap.eu/ | - | EU measures by country
+OpenSanctions search | open | https://www.opensanctions.org/ | https://www.opensanctions.org/search/?q={q} | Combined lists. Website search is free for checking by hand.
+World Bank debarred firms | open | https://www.worldbank.org/en/projects-operations/procurement/debarred-firms | - | Barred from World Bank contracts
+SAM.gov exclusions | open | https://sam.gov/search/ | - | Barred from US federal contracts
+HHS exclusions | open | https://exclusions.oig.hhs.gov/ | - | Barred from US health programs
+
+## Courts and public records | company
+CourtListener | open | https://www.courtlistener.com/ | https://www.courtlistener.com/?q={q} | US federal filings and opinions, including documents shared through RECAP
+Justia Dockets | open | https://dockets.justia.com/ | https://dockets.justia.com/search?query={q} | US federal civil cases
+GovInfo | open | https://www.govinfo.gov/ | https://www.govinfo.gov/app/search/%7B%22query%22%3A%22{q}%22%7D | Official US documents and court opinions
+judyrecords | open | https://www.judyrecords.com/ | - | US state and county cases
+BAILII | open | https://www.bailii.org/ | - | British and Irish judgments
+CanLII | open | https://www.canlii.org/ | - | Canadian judgments
+EUR-Lex | open | https://eur-lex.europa.eu/ | - | EU law and cases
+NETR Online | open | https://publicrecords.netronline.com/ | - | Finds the right US county office. Use the county's free pages.
+USAspending | open | https://www.usaspending.gov/ | https://www.usaspending.gov/search | US government contracts and grants
+FEC data | open | https://www.fec.gov/data/ | - | US political donations. Using donor lists to sell or solicit is illegal.
+NPI Registry | open | https://npiregistry.cms.hhs.gov/search | - | US health care providers
+MuckRock | open | https://www.muckrock.com/ | - | Documents released under public records laws
+DocumentCloud | open | https://www.documentcloud.org/ | https://www.documentcloud.org/documents/?q={q} | Source documents published by newsrooms
+
+## Photo, video or document | -
+! Face-search sites are left out on purpose. They identify strangers without consent and are often wrong. Uploading a file can make it public, so never upload confidential material.
+Google Images | open | https://images.google.com/ | - | Reverse image search
+TinEye | open | https://tineye.com/ | - | Finds the oldest known copy
+Bing Visual Search | open | https://www.bing.com/visualsearch | - | Good at products and places
+Yandex Images | open | https://yandex.com/images/ | - | Good at places. Do not use it to identify people.
+InVID-WeVerify | open | https://www.invid-project.eu/tools-and-services/invid-verification-plugin/ | - | Browser add-on that splits video into searchable frames
+Forensically | open | https://29a.ch/photo-forensics/ | - | Image checks that run in your own browser
+FotoForensics | open | https://fotoforensics.com/ | - | Signs of editing. Uploads are public.
+ExifTool | open | https://exiftool.org/ | - | Reads metadata on your own computer, the safest way
+CyberChef | open | https://gchq.github.io/CyberChef/ | - | Decodes almost anything, in your own browser
+
+## Place | place
+SunCalc | open | https://www.suncalc.org/ | - | Sun position, to time a photo
+ShadowMap | limited | https://app.shadowmap.org/ | - | 3D shadows by date and time
+Copernicus Browser | account | https://browser.dataspace.copernicus.eu/ | - | Dated Sentinel satellite images. Viewing needs no account.
+NASA Worldview | open | https://worldview.earthdata.nasa.gov/ | - | Daily satellite images since 2000
+USGS EarthExplorer | account | https://earthexplorer.usgs.gov/ | - | Landsat images back to 1972
+Google Earth | open | https://earth.google.com/web/ | - | Historical images on the desktop version
+Overpass Turbo | open | https://overpass-turbo.eu/ | - | Find every place that matches a description
+Mapillary | account | https://www.mapillary.com/app/ | - | Dated street photos
+KartaView | open | https://kartaview.org/ | - | More street photos
+PeakVisor | limited | https://peakvisor.com/ | - | Match a mountain skyline
+Wikimapia | open | https://wikimapia.org/ | - | Crowd-sourced place descriptions
+GeoHints | open | https://geohints.com/ | - | Road and sign clues by country
+WiGLE | account | https://wigle.net/ | - | Where Wi-Fi networks were seen. Do not use it to find a person's home.
+Open-Meteo history | open | https://open-meteo.com/en/docs/historical-weather-api | - | Weather at a place on a past date
+LiveUAMap | limited | https://liveuamap.com/ | - | Conflict reports. Check the original source.
+ACLED | account | https://acleddata.com/ | - | Conflict and protest data, coded by researchers
+
+## Vehicle, vessel or aircraft | vin aircraft
+! A plate or VIN identifies a vehicle, not a driver. In the US, owner details are protected by the DPPA.
+NHTSA VIN decoder | open | https://vpic.nhtsa.dot.gov/decoder/ | - | Official US vehicle details
+NHTSA recalls | open | https://www.nhtsa.gov/recalls | - | Open recalls for an exact VIN
+NICB VINCheck | open | https://www.nicb.org/vincheck | - | US theft and total-loss records, a few checks a day
+FAA registry | open | https://registry.faa.gov/aircraftinquiry/ | https://registry.faa.gov/aircraftinquiry/Search/NNumberResult?nNumberTxt={q} | Official US aircraft register
+ADS-B Exchange | open | https://globe.adsbexchange.com/ | - | Flight tracking
+adsb.fi | open | https://globe.adsb.fi/ | - | Community flight tracking
+OpenSky Network | open | https://opensky-network.org/ | - | Research flight data
+Aviation Safety Network | open | https://asn.flightsafety.org/ | - | Accident records
+MarineTraffic | limited | https://www.marinetraffic.com/ | - | Live vessel positions
+VesselFinder | limited | https://www.vesselfinder.com/ | - | A second source for vessels
+Equasis | account | https://www.equasis.org/ | - | Ship owners and inspections
+Global Fishing Watch | open | https://globalfishingwatch.org/map | - | Fishing activity and dark vessels
+
+## Crypto address | crypto
+Blockchair | limited | https://blockchair.com/ | https://blockchair.com/search?q={q} | Many blockchains
+mempool.space | open | https://mempool.space/ | https://mempool.space/address/{q} | Bitcoin explorer
+Etherscan | open | https://etherscan.io/ | https://etherscan.io/address/{q} | Ethereum, with address labels
+Blockscout | open | https://eth.blockscout.com/ | https://eth.blockscout.com/address/{q} | Open-source Ethereum explorer
+WalletExplorer | open | https://www.walletexplorer.com/ | https://www.walletexplorer.com/address/{q} | Groups Bitcoin addresses by wallet. Grouping is a guess.
+Chainabuse | open | https://www.chainabuse.com/ | https://www.chainabuse.com/address/{q} | User-submitted scam reports
+Ransomwhere | open | https://ransomwhe.re/ | - | Known ransomware payment addresses
+
+## Vulnerabilities | cve
+NVD | open | https://nvd.nist.gov/ | https://nvd.nist.gov/vuln/detail/{q} | NIST's analysis
+CVE.org | open | https://www.cve.org/ | https://www.cve.org/CVERecord?id={q} | The official record
+CISA KEV catalog | open | https://www.cisa.gov/known-exploited-vulnerabilities-catalog | - | Confirmed exploitation
+EU Vulnerability Database | open | https://euvd.enisa.europa.eu/ | - | ENISA's catalog
+EPSS | open | https://www.first.org/epss/ | - | How likely exploitation is
+OSV | open | https://osv.dev/ | https://osv.dev/vulnerability/{q} | Open-source packages affected
+ramen-cve | open | https://github.com/cesiumskater/CTI-CTH-Ramen-Budget | - | Full CVE pipeline: STIX, Sigma, YARA, scheduling
+Shodan CVEDB | open | https://cvedb.shodan.io/ | https://cvedb.shodan.io/cve/{q} | Quick CVE summary
+
+## Malware and threat intelligence | hash ip domain
+! Treat samples and live malicious links as dangerous. Look up hashes instead of uploading files, and write links as hxxp://example[.]com so nobody clicks them.
+MITRE ATT&CK | open | https://attack.mitre.org/ | - | Attacker groups and techniques
+AlienVault OTX | account | https://otx.alienvault.com/ | - | Community threat reports
+MalwareBazaar | account | https://bazaar.abuse.ch/browse/ | - | Malware samples by hash
+URLhaus | account | https://urlhaus.abuse.ch/browse/ | - | Links that spread malware
+ThreatFox | account | https://threatfox.abuse.ch/browse/ | - | Indicators by malware family
+Feodo Tracker | open | https://feodotracker.abuse.ch/browse/ | - | Botnet control servers
+PhishTank | open | https://phishtank.org/ | - | Community-checked phishing sites
+Malpedia | open | https://malpedia.caad.fkie.fraunhofer.de/ | - | Malware families, with sources
+Hybrid Analysis | account | https://hybrid-analysis.com/ | - | Sandbox reports. Uploads may be shared.
+Triage | account | https://tria.ge/ | - | Public sandbox reports
+CISA advisories | open | https://www.cisa.gov/news-events/cybersecurity-advisories | - | Official US alerts
+UK NCSC reports | open | https://www.ncsc.gov.uk/section/keep-up-to-date/reports-advisories | - | Official UK guidance
+SANS Internet Storm Center | open | https://isc.sans.edu/ | - | Daily analyst diary
+Ransomware.live | open | https://www.ransomware.live/ | - | Tracks claims by ransomware groups. Claims can be lies.
+
+## News and fact-checking | -
+Google Fact Check Explorer | open | https://toolbox.google.com/factcheck/explorer | - | Has someone already checked this?
+GDELT | open | https://www.gdeltproject.org/ | - | Worldwide news coverage
+Media Cloud | account | https://www.mediacloud.org/ | - | How stories spread
+Snopes | open | https://www.snopes.com/ | - | Rumour checks
+CrowdTangle alternatives guide | open | https://gijn.org/resource/ | - | Reporting guides from GIJN
+Our World in Data | open | https://ourworldindata.org/ | - | Sourced statistics
+Google Dataset Search | open | https://datasetsearch.research.google.com/ | - | Public data on almost anything
+
+## Learn the craft | -
+Bellingcat toolkit | open | https://bellingcat.gitbook.io/toolkit | - | Free tools, with honest limits for each
+Bellingcat guides | open | https://www.bellingcat.com/category/resources/ | - | Worked examples from real cases
+Berkeley Protocol | open | https://www.ohchr.org/en/publications/policy-and-methodological-publications/berkeley-protocol-digital-open-source | - | UN-backed standard for lawful, ethical digital investigations
+Verification Handbook | open | https://datajournalism.com/read/handbook/verification-3 | - | How to check claims
+GIJN resource center | open | https://gijn.org/resource/ | - | Guides for investigative reporters
+OSINT Framework | open | https://osintframework.com/ | - | Tool directory. Some listed tools are paid.
+MetaOSINT | open | https://metaosint.github.io/ | - | Tool directory
+Trace Labs | open | https://www.tracelabs.org/ | - | Practice on missing-person events under clear rules
+KC7 | account | https://kc7cyber.com/ | - | Learn threat investigation as a game
+Sourcing Games | open | https://sourcing.games/ | - | Search puzzles
+CISA free training | open | https://www.cisa.gov/resources-tools/training | - | Free security courses
+EFF Surveillance Self-Defense | open | https://ssd.eff.org/ | - | Protect yourself and your sources
+Privacy Guides | open | https://www.privacyguides.org/ | - | Safer browsers and tools
