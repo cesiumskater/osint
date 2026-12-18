@@ -1,0 +1,9 @@
+.env
+data/
+.idea/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+# Personal browser export: contains school, account and private links
+bookmarks.html
