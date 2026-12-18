@@ -14,7 +14,8 @@ BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8088").rstrip("/
 TARGETS = [("domain", "python.org"), ("ip", "8.8.8.8"), ("ip", "2001:4860:4860::8888"), ("email", "test@example.com"),
            ("username", "octocat"), ("company", "Apple Inc."), ("cve", "CVE-2021-44228"),
            ("hash", "44d88612fea8a8f36de82e1278abb02f"), ("aircraft", "N628TS"),
-           ("crypto", "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"), ("crypto", "0xd8da6bf26964af9d7eed9e03e53415d37aa96045")]
+           ("crypto", "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"), ("asn", "AS15169"), ("phone", "+12025550143"), ("vin", "1HGCM82633A004352"), ("mac", "FC:FB:FB:01:FA:21"),
+           ("place", "48.8584, 2.2945"), ("crypto", "0xd8da6bf26964af9d7eed9e03e53415d37aa96045")]
 
 
 def call(method, path, body=None):
@@ -45,7 +46,7 @@ def main():
                     if c["status"] in ("CONFLICT", "CORROBORATED") and c["claim"] != "Subdomain":
                         print(f"    {c['status']:<13}{c['claim']}: {c['value'][:60]}  [{', '.join(c['origins'])}]")
             time.sleep(1)
-        for path in ("/map/quakes", "/map/events", "/map/aircraft?lat=40.64&lon=-73.78&nm=50"):
+        for path in ("/map/quakes", "/map/events", "/map/disasters", "/map/weather", "/map/aircraft?lat=40.64&lon=-73.78&nm=50"):
             try:
                 r = call("GET", path)
                 both = sum(len(i["sources"]) > 1 for i in r["items"])

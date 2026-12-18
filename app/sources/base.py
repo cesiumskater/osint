@@ -66,6 +66,8 @@ class Context:
             norm=None, lat=None, lon=None):
         if value in (None, "", []):
             return
+        if claim == "Linked account" and str(value).startswith("github: "):
+            pivot = {"type": "username", "value": str(value).removeprefix("github: ")}
         self.obs.append({
             "claim": claim, "value": str(value)[:600], "origin": origin, "single": single,
             "authoritative": authoritative, "note": note, "link": link, "pivot": pivot, "norm": norm,

@@ -5,10 +5,10 @@ import json
 import httpx
 import pytest
 
-from app import feeds, net, report, triage
+from app import feeds, guidance, net, report, toolbox, triage
 from app.corroborate import build_claims
 from app.db import Store
-from app.targets import BadTarget, detect, in_scope, normalise
+from app.targets import TYPES, BadTarget, detect, in_scope, normalise
 
 
 def ob(value, origin, claim="X", **kw):
@@ -49,7 +49,8 @@ def test_authoritative():
     ("example.com", "domain"), ("https://www.example.co.uk/page?x=1", "domain"), ("8.8.8.8", "ip"), ("2001:4860:4860::8888", "ip"),
     ("a.b+c@example.com", "email"), ("CVE-2021-44228", "cve"), ("d41d8cd98f00b204e9800998ecf8427e", "hash"), ("N628TS", "aircraft"),
     ("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", "crypto"), ("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "crypto"),
-    ("Apple Inc.", "company"), ("octocat", "username")])
+    ("Apple Inc.", "company"), ("octocat", "username"), ("AS15169", "asn"),
+    ("fc:fb:fb:01:fa:21", "mac"), ("+1 202 555 0143", "phone"), ("48.8584, 2.2945", "place"), ("1HGCM82633A004352", "vin")])
 def test_detect(text, kind):
     assert detect(text) == kind
     assert normalise(kind, text)
@@ -58,7 +59,8 @@ def test_detect(text, kind):
 @pytest.mark.parametrize("kind,text", [
     ("ip", "127.0.0.1"), ("ip", "192.168.1.1"), ("ip", "169.254.169.254"), ("domain", "localhost"), ("domain", "printer.local"),
     ("domain", "a b.com"), ("email", "x@localhost"), ("username", "../etc"), ("username", "a/b?c"), ("cve", "CVE-1"),
-    ("crypto", "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNb"), ("hash", "xyz"), ("company", "x"), ("nope", "x")])
+    ("crypto", "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNb"), ("hash", "xyz"), ("company", "x"), ("nope", "x"),
+    ("phone", "2025550143"), ("place", "95, 10"), ("vin", "1HGCM82633A00435O"), ("mac", "FC:FB"), ("asn", "ASX")])
 def test_rejects(kind, text):
     with pytest.raises(BadTarget):
         normalise(kind, text)
@@ -142,9 +144,42 @@ def test_report_escapes_outside_text():
     assert report.md("a|b\n# [x](http://evil) <img>") == r"a\|b \# \[x\](http://evil) \<img\>"
 
 
-def test_toolbox_is_valid():
-    with open("app/static/toolbox.json", encoding="utf-8") as f:
-        groups = json.load(f)
+def test_toolbox_is_free_and_valid():
+    groups = toolbox.load()
+    assert sum(len(g["tools"]) for g in groups) > 150
+    assert {t for g in groups for t in g["types"]} <= set(TYPES)
     for t in (t for g in groups for t in g["tools"]):
-        assert t["name"] and t["note"] and t["url"].startswith("http")
-        assert "{q}" in t.get("template", "{q}") and t.get("template", "https://").startswith("https://")
+        assert t["note"] and t["url"].startswith("https://") and (t["template"] or "https://").startswith("https://")
+    for bad in ("X | paid | https://x.org/ | - | n", "X | open | https://www.whoxy.com/ | - | n"):
+        with pytest.raises(ValueError):
+            toolbox.parse("## G | -
+" + bad)
+
+
+def test_paid_services_are_refused():
+    for host in ("api.shodan.io", "haveibeenpwned.com", "www.dehashed.com"):
+        async def go():
+            async with net.make_client(httpx.MockTransport(lambda r: httpx.Response(200))) as c:
+                await net.fetch(c, "GET", f"https://{host}/")  # noqa: B023
+        with pytest.raises(net.SourceError, match="never uses paid"):
+            asyncio.run(go())
+
+
+def test_learning_content_matches_the_app():
+    with open("app/static/learn.json", encoding="utf-8") as f:
+        learn = json.load(f)
+    assert set(guidance.BOUNDARIES) == set(TYPES)
+    for p in learn["practice"]:
+        target = normalise(p["type"], p["target"])
+        assert in_scope(p["scope"], p["type"], target) and len(p["purpose"]) >= 10
+    assert all(len(s) == 3 for p in learn["playbooks"] for s in p["steps"])
+
+
+def test_guidance_suggests_pivots_without_repeats():
+    claims = build_claims([ob("1.1.1.1", "dns", claim="Resolves to", pivot={"type": "ip", "value": "1.1.1.1"}),
+                           ob("a.com", "x", claim="Official website", pivot={"type": "domain", "value": "A.com"}),
+                           ob("1990", "a", claim="Founded", single=True), ob("1991", "b", claim="Founded", single=True)])
+    got = guidance.suggest({"type": "domain", "target": "a.com", "claims": claims, "runs": [{"source": "crt.sh", "status": "failed"}]})
+    assert [s["pivot"]["value"] for s in got["steps"] if s["kind"] == "pivot"] == ["1.1.1.1"]  # not the target itself
+    titles = " ".join(s["title"] for s in got["steps"])
+    assert "Founded" in titles and "crt.sh" in titles

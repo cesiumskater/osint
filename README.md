@@ -1,6 +1,6 @@
 # OSINT Workbench
 
-A private, self-hosted app for authorized open-source research. Look something up once, and it asks many public
+A private, self-hosted app for learning and doing authorized open-source research, using free sources only. Look something up once, and it asks many public
 sources at the same time, shows where they agree or conflict, and keeps the evidence.
 
 ## Start it
@@ -24,13 +24,20 @@ To use another port, set `PORT` in `.env`. To stop the app, run `docker compose 
 | Page | Use |
 |---|---|
 | **Cases** | Each case records a purpose, your authorization and an optional scope. Lookups outside the scope need a written reason. |
-| **Lookup** | Domain, IP, email, username, company, CVE, file hash, aircraft, Bitcoin or Ethereum address. |
-| **Map** | Earthquakes matched between USGS and EMSC, NASA natural events and heat detections, live aircraft near the map center, and IP locations from a case. |
+| **Lookup** | Domain, IP, network (AS number), email, username, company, phone number, CVE, file hash, VIN, MAC address, aircraft, coordinates, Bitcoin or Ethereum address. Each result suggests what to do next and where the boundaries are. |
+| **Learn** | The research process, playbooks that show how tools feed each other, ethical boundaries, practice cases and a glossary. |
+| **Map** | Earthquakes matched between USGS and EMSC, natural events, disaster alerts, US severe weather, heat detections, live aircraft near the map center, and IP locations from a case. |
 | **CVE triage** | Paste any text with CVEs to sort them by exploitation, severity and likelihood. |
-| **Toolbox** | Sites to check by hand, grouped by what you are starting with. |
+| **Toolbox** | Free sites to check by hand, grouped by what you are starting with. |
 | **Activity** | A log of every lookup. Entries are chained by hash, so edits show. |
 
 A case exports as a Markdown report or as JSON, including conflicts and sources that failed.
+
+## Free only
+
+Nothing here costs money. Every optional key comes from a free account. `app/config.py` lists services that charge for
+access, and the app refuses to contact them. `app/toolbox.py` does the same for links. Some free sites also sell upgrades;
+you never need one.
 
 ## How to read results
 
@@ -75,6 +82,6 @@ python scripts/smoke.py                               # check every source live,
 ```
 
 To add a source, write one function in `app/sources/` with the `@source` decorator. Give each fact an honest `origin`:
-the place the data was first recorded, or `None` if you cannot tell.
+the place the data was first recorded, or `None` if you cannot tell. Add sites to `app/toolbox.txt`. Free ones only.
 
 See `NOTICE.md` for third-party credits.

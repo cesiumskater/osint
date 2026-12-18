@@ -17,7 +17,7 @@ function h(tag, props, ...kids) {
   return el;
 }
 
-const show = (...kids) => main.replaceChildren(...kids.flat().filter(Boolean));
+const show = (...kids) => main.replaceChildren(...kids.flat(3).filter(Boolean));
 const percent = p => p >= .999 ? "over 99.9%" : p < .001 ? "under 0.1%" : `${(p * 100).toFixed(1)}%`;
 
 function out(url, text) { // external link, http(s) only
@@ -74,6 +74,9 @@ async function casesPage() {
   const cases = await api("/cases");
   const create = form(async (d, el) => {
     const c = await api("/cases", { method: "POST", body: { ...d, confirmed: el.elements.confirmed.checked } });
+    const draft = JSON.parse(sessionStorage.getItem("practice") || "null");
+    if (draft) sessionStorage.setItem("pivot", JSON.stringify({ type: draft.type, value: draft.target }));
+    sessionStorage.removeItem("practice");
     location.hash = `#/case/${c.id}`;
   },
     h("label", {}, "Case name", h("input", { name: "name", required: true, maxLength: 120 })),
@@ -92,8 +95,15 @@ async function casesPage() {
       ? h("div", { class: "panel" }, table(["Case", "Lookups", "Opened"], cases.map(c => [
         [h("a", { href: `#/case/${c.id}` }, c.name), h("div", { class: "soft small" }, c.purpose)], c.lookups, when(c.created_at)])))
       : h("div", { class: "panel" }, h("p", {}, "No cases yet. Every lookup belongs to a case, so the reason for it is always on record."),
-        h("p", { class: "soft" }, "To try it out, open a training case and look up example.com."))),
+        h("p", {}, "New to this? ", h("a", { href: "#/learn/practice" }, "Start with a practice case"), " or ", h("a", { href: "#/learn" }, "learn the process"), "."))),
     h("section", { class: "panel" }, h("h2", {}, "New case"), create)));
+  const draft = JSON.parse(sessionStorage.getItem("practice") || "null");
+  if (draft) { // from Learn > Practice: fill the form, but the researcher still confirms it
+    for (const k of ["name", "purpose", "scope"]) create.elements[k].value = draft[k];
+    create.elements.basis.value = "Training exercise";
+    create.elements.confirmed.focus();
+    toast("Practice case filled in. Tick the box and open it.");
+  }
 }
 
 async function casePage(id) {
@@ -109,7 +119,7 @@ async function casePage(id) {
     h("div", { class: "row" },
       h("label", { class: "grow" }, "Look up", h("input", {
         name: "target", required: true, maxLength: 255, autocomplete: "off", spellcheck: false, value: pivot.value || "",
-        placeholder: "Domain, IP, email, username, company, CVE, hash, aircraft or crypto address",
+        placeholder: "Domain, IP, email, username, company, phone with +, CVE, VIN, coordinates...",
       })),
       h("label", {}, "Type", h("select", { name: "type" }, h("option", { value: "auto" }, "Detect"),
         Object.entries(TYPES).map(([k, v]) => h("option", { value: k, selected: k === pivot.type }, v)))),
@@ -187,6 +197,27 @@ async function lookupPage(id) {
     return rows;
   }
 
+  function pivotButton(r, pivot) {
+    return h("button", { onclick: () => { sessionStorage.setItem("pivot", JSON.stringify(pivot)); location.hash = `#/case/${r.case_id}`; } }, "Look this up");
+  }
+
+  function next(r) { // suggestions, boundaries and matching free sites
+    const g = r.guidance, groups = toolbox.filter(x => x.types.includes(r.type));
+    return [h("h2", {}, "What to do next"),
+      h("section", { class: "split next" },
+        h("div", { class: "panel" }, g.steps.length ? h("ol", { class: "steps" }, g.steps.map(s => h("li", {}, h("b", {}, s.title),
+          h("div", { class: "small" }, s.why), s.caution && h("div", { class: "small flag" }, s.caution), s.pivot && pivotButton(r, s.pivot))))
+          : h("p", { class: "soft" }, "No further steps suggested. Check the free sites below, or go back to your question."),
+        h("p", { class: "small soft" }, "Only follow a step if it helps answer your case's question.")),
+        h("div", { class: "panel" }, h("h2", {}, "Boundaries here"),
+          h("p", { class: "small" }, h("b", { class: "found" }, "Fine: "), g.boundary.fine),
+          h("p", { class: "small" }, h("b", { class: "flag" }, "Pause: "), g.boundary.pause),
+          h("p", { class: "small" }, h("b", { class: "failed" }, "Never: "), g.boundary.never),
+          h("a", { class: "small", href: "#/learn/boundaries" }, "More on boundaries"))),
+      groups.length > 0 && h("details", { class: "panel" }, h("summary", {}, `Free sites to check by hand (${groups.reduce((n, x) => n + x.tools.length, 0)})`),
+        groups.map(x => [h("h3", {}, x.group), toolList(x.tools, r.target)]))];
+  }
+
   function draw(r) {
     last = r;
     const scroll = window.scrollY, running = r.state === "running";
@@ -206,6 +237,7 @@ async function lookupPage(id) {
         [["ALL", `All ${r.claims.length}`], ...["CONFLICT", "CORROBORATED", "AUTHORITATIVE", "LEAD"].map(s => [s, `${s[0] + s.slice(1).toLowerCase()} ${count(s)}`])]
           .map(([s, text]) => h("button", { "aria-pressed": String(filter === s), onclick: () => { filter = s; draw(last); } }, text))),
       h("section", { class: "panel" }, r.claims.length ? claims(r) : h("p", { class: "soft" }, running ? "Waiting for the first answers." : "No source returned anything. Check the coverage below before concluding there is nothing.")),
+      r.guidance && next(r),
       h("h2", {}, "Coverage"),
       h("section", { class: "panel" }, table(["Source", "Result", "Detail", "Time"], r.runs.map(x => [x.source,
         h("span", { class: x.status.split(" ")[0] }, x.status), x.message || "", x.seconds === null ? "" : `${x.seconds.toFixed(1)} s`]))),
@@ -219,6 +251,7 @@ async function lookupPage(id) {
     window.scrollTo(0, scroll);
   }
 
+  const toolbox = await api("/toolbox");
   let seen = -1;
   for (;;) {
     const r = await api(`/lookups/${id}`);
@@ -237,7 +270,7 @@ async function mapPage(caseId) {
   const cases = await api("/cases");
   const note = h("div", { class: "small soft", role: "status" });
   const layers = {}, messages = {};
-  const COLORS = { quakes: "#d2691e", events: "#b3261e", fires: "#e0a100", aircraft: "#1769aa", case: "#17806d" };
+  const COLORS = { quakes: "#d2691e", events: "#b3261e", disasters: "#7b3fa0", weather: "#4a5f9e", fires: "#e0a100", aircraft: "#1769aa", case: "#17806d" };
   const say = () => note.replaceChildren(...Object.values(messages).map(m => h("div", {}, m)));
 
   async function load(name, path, label) {
@@ -279,6 +312,8 @@ async function mapPage(caseId) {
     h("div", { class: "layers" },
       toggle("quakes", "Earthquakes (24 h)", () => "/map/quakes", true),
       toggle("events", "Natural events", () => "/map/events", false),
+      toggle("disasters", "Disaster alerts", () => "/map/disasters", false),
+      toggle("weather", "US severe weather", () => "/map/weather", false),
       toggle("fires", "Satellite heat detections", () => "/map/fires", false),
       toggle("aircraft", "Aircraft near map center", aircraftPath, false),
       h("button", { onclick: () => { document.getElementById("layer-aircraft").checked = true; load("aircraft", aircraftPath(), "Aircraft near map center"); } }, "Refresh aircraft here"),
@@ -314,6 +349,12 @@ async function triagePage() {
 }
 
 // --- toolbox, sources, activity -------------------------------------------------------
+const toolList = (tools, value) => h("div", { class: "tools" }, tools.map(t => {
+  const fill = value && t.template;
+  return h("div", {}, out(fill ? t.template.replace("{q}", encodeURIComponent(value)) : t.url, t.name), fill && h("span", { class: "small soft" }, " (filled in)"),
+    h("div", { class: "small soft" }, t.note), h("div", { class: "small access" }, t.access));
+}));
+
 async function toolboxPage() {
   const groups = await api("/toolbox");
   const list = h("div");
@@ -323,16 +364,12 @@ async function toolboxPage() {
     const value = q.value.trim(), word = find.value.trim().toLowerCase();
     list.replaceChildren(...groups.map(g => {
       const tools = g.tools.filter(t => !word || `${g.group} ${t.name} ${t.note}`.toLowerCase().includes(word));
-      return tools.length ? h("section", {}, h("h2", {}, g.group), g.note && h("p", { class: "small soft" }, g.note), h("div", { class: "tools" }, tools.map(t => {
-        const fill = value && t.template;
-        return h("div", {}, out(fill ? t.template.replace("{q}", encodeURIComponent(value)) : t.url, t.name), fill && h("span", { class: "small soft" }, " (filled in)"),
-          h("div", { class: "small soft" }, t.note));
-      }))) : "";
+      return tools.length ? h("section", {}, h("h2", {}, g.group), g.note && h("p", { class: "small soft" }, g.note), toolList(tools, value)) : "";
     }));
     if (!list.textContent) list.replaceChildren(h("p", { class: "soft" }, "No tool matches that."));
   }
   show(h("h1", {}, "Toolbox"),
-    h("p", { class: "soft" }, "Sites to check by hand, mostly from your bookmarks and field guide. Links open the site directly, so it can see your visit. Nothing here is saved to a case; add a note with what you find."),
+    h("p", { class: "soft" }, "Free sites to check by hand. Some also sell upgrades. You never need one here, so if a site asks for payment, pick another. Links open the site directly, so it can see your visit. Nothing here is saved to a case; add a note with what you find."),
     h("div", { class: "row panel" }, h("label", { class: "grow" }, "Value to fill in where a site supports it", q), h("label", { class: "grow" }, "Find a tool", find)), list);
   draw();
 }
@@ -356,13 +393,43 @@ async function activityPage() {
       : h("p", { class: "soft" }, "Nothing recorded yet.")));
 }
 
+// --- learn -----------------------------------------------------------------------------
+async function learnPage(tab = "process") {
+  const d = await fetch("learn.json").then(r => r.json());
+  const list = items => h("ul", {}, items.map(x => h("li", {}, x)));
+  const tabs = { process: "Process", playbooks: "Playbooks", boundaries: "Boundaries", practice: "Practice", words: "Words" };
+  const pages = {
+    process: () => [h("p", { class: "soft" }, "Good research is a loop, not a pile of searches. Each step has a job."),
+      h("div", { class: "cards" }, d.process.map(s => h("section", { class: "panel" }, h("h2", {}, s.title), h("p", {}, s.text), h("p", { class: "small" }, h("b", {}, "In this app: "), s.app)))),
+      h("h2", {}, "How to judge what you find"), h("div", { class: "panel" }, table(["Part", "Meaning"], d.rating.map(([a, b]) => [h("b", {}, a), b])))],
+    playbooks: () => [h("p", { class: "soft" }, "Each playbook shows how one result feeds the next search."),
+      d.playbooks.map(p => h("details", { class: "panel" }, h("summary", {}, h("b", {}, p.title), h("span", { class: "soft" }, ` · start with: ${p.start.toLowerCase()}`)),
+        h("p", {}, p.question), table(["Step", "What you get", "How to use it"], p.steps.map((s, i) => [`${i + 1}. ${s[0]}`, s[1], s[2]])),
+        h("p", { class: "warn" }, p.stop)))],
+    boundaries: () => [h("p", { class: "soft" }, "Being able to find something does not mean you should."),
+      h("section", { class: "panel" }, h("h2", {}, "Ask before every search"), list(d.before)),
+      h("div", { class: "cards" }, h("section", { class: "panel" }, h("h2", { class: "found" }, "Usually fine"), list(d.boundaries.fine)),
+        h("section", { class: "panel" }, h("h2", { class: "flag" }, "Pause and get advice"), list(d.boundaries.pause)),
+        h("section", { class: "panel" }, h("h2", { class: "failed" }, "Never"), list(d.boundaries.stop))),
+      h("h2", {}, "What would you do?"), d.scenarios.map(([q, a]) => h("details", { class: "panel" }, h("summary", {}, q), h("p", {}, a))),
+      h("h2", {}, "The law"), h("div", { class: "panel" }, list(d.laws))],
+    practice: () => [h("p", { class: "soft" }, "Safe, public targets. Try to answer the questions before moving on."),
+      h("div", { class: "cards" }, d.practice.map(p => h("section", { class: "panel" }, h("h2", {}, p.title), h("p", { class: "mono" }, p.target), list(p.look),
+        h("button", { onclick: () => { sessionStorage.setItem("practice", JSON.stringify(p)); location.hash = "#/"; } }, "Set up this case"))))],
+    words: () => h("div", { class: "panel" }, table(["Word", "Meaning"], d.words.map(([a, b]) => [h("b", {}, a), b]))),
+  };
+  const current = pages[tab] ? tab : "process";
+  show(h("h1", {}, "Learn"), h("nav", { class: "tabs", "aria-label": "Learn" }, Object.entries(tabs).map(([k, v]) =>
+    h("a", { href: `#/learn/${k}`, "aria-current": k === current ? "page" : null }, v))), pages[current]());
+}
+
 // --- routing ------------------------------------------------------------------------------
-const ROUTES = { "": casesPage, case: casePage, lookup: lookupPage, map: mapPage, triage: triagePage, toolbox: toolboxPage, sources: sourcesPage, activity: activityPage };
+const ROUTES = { "": casesPage, case: casePage, lookup: lookupPage, map: mapPage, triage: triagePage, toolbox: toolboxPage, learn: learnPage, sources: sourcesPage, activity: activityPage };
 async function route() {
   view++;
   const [name = "", arg] = location.hash.replace(/^#\/?/, "").split("/");
   const nav = ["case", "lookup"].includes(name) ? "" : name;
-  document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === `#/${nav}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  document.querySelectorAll("header nav a").forEach(a => a.getAttribute("href") === `#/${nav}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   const mine = view;
   try {
     if (!Object.keys(TYPES).length) TYPES = await api("/types");

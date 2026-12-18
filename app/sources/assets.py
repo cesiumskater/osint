@@ -45,7 +45,8 @@ def _aircraft(ctx, origin, registration, icao, type_code, maker, owner):
     ctx.add("ICAO hex code", (icao or "").upper(), origin, single=True, note=SHARED)
     ctx.add("Type code", type_code, origin, single=True, note=SHARED)
     ctx.add("Manufacturer", maker, origin, single=True, note=SHARED)
-    ctx.add("Registered owner", owner, origin, single=True, note=f"{OWNER} {SHARED}")
+    ctx.add("Registered owner", owner, origin, single=True, note=f"{OWNER} {SHARED}",
+            pivot={"type": "company", "value": owner} if re.search(r"\b(llc|inc|ltd|corp|trust|bank|co)\b", owner or "", re.I) else None)
 
 
 async def _esplora(ctx, address, api, site):

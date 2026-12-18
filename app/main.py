@@ -5,12 +5,12 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import __version__, config, engine, feeds, net, report, targets, triage
+from . import __version__, config, engine, feeds, guidance, net, report, targets, toolbox, triage
 from .db import Store, now
 from .sources import REGISTRY
 
@@ -145,7 +145,7 @@ def lookup(lookup_id: int):
     res = engine.result(store(), lookup_id)
     if not res:
         raise HTTPException(404, "That lookup does not exist.")
-    return res
+    return {**res, "guidance": None if res["state"] == "running" else guidance.suggest(res)}
 
 
 @app.get("/api/evidence/{evidence_id}")
@@ -253,8 +253,8 @@ def case_points(case_id: int):
 
 
 @app.get("/api/toolbox")
-def toolbox():
-    return FileResponse(STATIC / "toolbox.json")
+def get_toolbox():
+    return toolbox.load()
 
 
 app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")

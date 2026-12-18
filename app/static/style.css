@@ -102,6 +102,17 @@ progress { width: 100%; height: 6px; accent-color: var(--accent); }
 
 .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 24px; }
 .tools > div { padding: 7px 0; border-bottom: 1px solid var(--line); }
+.tools .access { color: var(--accent); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 0 16px; align-items: start; }
+.tabs { margin: 12px 0 16px; }
+.tabs a[aria-current] { background: var(--panel); }
+.steps { margin: 0 0 12px; padding-left: 20px; }
+.steps li { margin-bottom: 12px; }
+.steps button { margin-top: 6px; padding: 4px 10px; font-size: 13px; }
+summary { cursor: pointer; }
+details.panel[open] > summary { margin-bottom: 10px; }
+h3 { font-size: 15px; margin: 16px 0 4px; }
+.swatch.disasters { background: #7b3fa0; } .swatch.weather { background: #4a5f9e; }
 #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 2000; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 6px; max-width: 90vw; }
 #toast:empty { display: none; }
 
