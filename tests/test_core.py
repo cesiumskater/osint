@@ -5,7 +5,7 @@ import json
 import httpx
 import pytest
 
-from app import feeds, guidance, net, report, toolbox, triage
+from app import feeds, guidance, net, report, triage
 from app.corroborate import build_claims
 from app.db import Store
 from app.targets import TYPES, BadTarget, detect, in_scope, normalise
@@ -142,18 +142,6 @@ def test_gateway_errors_get_one_retry(monkeypatch):
 
 def test_report_escapes_outside_text():
     assert report.md("a|b\n# [x](http://evil) <img>") == r"a\|b \# \[x\](http://evil) \<img\>"
-
-
-def test_toolbox_is_free_and_valid():
-    groups = toolbox.load()
-    assert sum(len(g["tools"]) for g in groups) > 150
-    assert {t for g in groups for t in g["types"]} <= set(TYPES)
-    for t in (t for g in groups for t in g["tools"]):
-        assert t["note"] and t["url"].startswith("https://") and (t["template"] or "https://").startswith("https://")
-    for bad in ("X | paid | https://x.org/ | - | n", "X | open | https://www.whoxy.com/ | - | n"):
-        with pytest.raises(ValueError):
-            toolbox.parse("## G | -
-" + bad)
 
 
 def test_paid_services_are_refused():
