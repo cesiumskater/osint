@@ -132,6 +132,19 @@ def test_delete_case(client):
     assert client.get("/api/log").json()["check"]["ok"]
 
 
+def test_a_new_case_never_gets_the_number_of_a_deleted_one(client):
+    first = client.post("/api/cases", json=CASE).json()["id"]
+    client.delete(f"/api/cases/{first}")
+    second = client.post("/api/cases", json=CASE).json()["id"]
+    assert second > first  # or the activity log would show two different cases under one number
+    assert {e["action"] for e in client.get(f"/api/log?case_id={second}").json()["entries"]} == {"case opened"}
+
+
+def test_report_keeps_each_scope_entry_whole(client):
+    case = client.post("/api/cases", json={**CASE, "scope": "Example Corp\nexample.com\n"}).json()
+    assert "- **Scope:** Example Corp, example.com\n" in client.get(f"/api/cases/{case['id']}/report.md").text
+
+
 def test_triage_refuses_without_kev(client):
     assert client.post("/api/triage", json={"text": "nothing here"}).status_code == 422
     r = client.post("/api/triage", json={"text": "CVE-2021-44228"})

@@ -5,7 +5,8 @@ import json
 import httpx
 import pytest
 
-from app import feeds, guidance, net, report, triage
+import main as without_docker
+from app import __version__, config, feeds, guidance, net, report, triage
 from app.corroborate import build_claims
 from app.db import Store
 from app.targets import TYPES, BadTarget, detect, in_scope, normalise
@@ -50,10 +51,14 @@ def test_authoritative():
     ("a.b+c@example.com", "email"), ("CVE-2021-44228", "cve"), ("d41d8cd98f00b204e9800998ecf8427e", "hash"), ("N628TS", "aircraft"),
     ("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", "crypto"), ("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "crypto"),
     ("Apple Inc.", "company"), ("octocat", "username"), ("AS15169", "asn"),
-    ("fc:fb:fb:01:fa:21", "mac"), ("+1 202 555 0143", "phone"), ("48.8584, 2.2945", "place"), ("1HGCM82633A004352", "vin")])
+    ("fc:fb:fb:01:fa:21", "mac"), ("+1 202 555 0143", "phone"), ("(202) 555-0143", "phone"), ("48.8584, 2.2945", "place"), ("1HGCM82633A004352", "vin")])
 def test_detect(text, kind):
     assert detect(text) == kind
     assert normalise(kind, text)
+
+
+def test_american_phone_numbers_need_no_country_code():
+    assert {normalise("phone", n) for n in ("(202) 555-0143", "202-555-0143", "1.202.555.0143", "+1 202 555 0143")} == {"+12025550143"}
 
 
 @pytest.mark.parametrize("kind,text", [
@@ -138,6 +143,22 @@ def test_gateway_errors_get_one_retry(monkeypatch):
         async with net.make_client(httpx.MockTransport(lambda r: httpx.Response(answers.pop(0)))) as c:
             return [(await net.fetch(c, "GET", "https://x.example/"))[0] for _ in range(2)]
     assert asyncio.run(run()) == [200, 503] and not answers
+
+
+def test_services_are_told_the_right_version():
+    assert config.USER_AGENT == f"osint-workbench/{__version__}"
+
+
+def test_env_file_works_without_docker(tmp_path, monkeypatch):
+    for name in ("VT_API_KEY", "PORT", "GITHUB_TOKEN"):
+        monkeypatch.setenv(name, "")  # so that everything is put back afterwards
+        monkeypatch.delenv(name)
+    monkeypatch.setenv("GITHUB_TOKEN", "from the shell")
+    # Notepad can put a hidden mark (the "sig") in front of the first line, and Docker drops the quotes around a value.
+    (tmp_path / ".env").write_text("PORT=9000\n# PORT=1\nVT_API_KEY = \"abc=1\" \n\nGITHUB_TOKEN=from the file\n", encoding="utf-8-sig")
+    without_docker.load_env(tmp_path / ".env")
+    without_docker.load_env(tmp_path / "missing")
+    assert [config.key(n) for n in ("PORT", "VT_API_KEY", "GITHUB_TOKEN")] == ["9000", "abc=1", "from the shell"]
 
 
 def test_report_escapes_outside_text():

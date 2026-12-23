@@ -24,7 +24,7 @@ def build(store, case: dict) -> str:
     chain = store.verify_log()
     out = [f"# Case report: {md(case['name'])}", "", f"Generated {now()} by OSINT Workbench.", "",
            f"- **Purpose:** {md(case['purpose'])}", f"- **Authorization:** {md(case['basis'])}",
-           f"- **Scope:** {md(', '.join(case['scope'].split()) or 'no limits recorded')}", f"- **Opened:** {case['created_at']}",
+           f"- **Scope:** {md(', '.join(filter(None, map(str.strip, case['scope'].splitlines()))) or 'no limits recorded')}", f"- **Opened:** {case['created_at']}",
            f"- **Activity log:** {'intact' if chain['ok'] else 'BROKEN at entry ' + str(chain['broken_at'])} ({chain['entries']} entries)",
            "", "## How to read this", ""]
     out += [f"- **{k}:** {v}" for k, v in MEANING.items()]

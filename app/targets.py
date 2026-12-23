@@ -27,6 +27,7 @@ B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 ASN = re.compile(r"^AS\d{1,10}$", re.I)
 MAC = re.compile(r"^(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}$|^(?:[0-9a-f]{4}\.){2}[0-9a-f]{4}$", re.I)
 PHONE = re.compile(r"^\+[\d\s().-]{7,22}$")
+US_PHONE = re.compile(r"^(?:1[\s.-])?\(?([2-9]\d\d)\)?[\s.-]\s?(\d{3})[\s.-](\d{4})$")  # (202) 555-0143, as written in the US and Canada
 PLACE = re.compile(r"^(-?\d{1,2}(?:\.\d+)?)\s*[,\s]\s*(-?\d{1,3}(?:\.\d+)?)$")
 VIN = re.compile(r"^[A-HJ-NPR-Z0-9]{17}$", re.I)
 
@@ -77,7 +78,7 @@ def detect(value: str) -> str:
         return "asn"
     if MAC.match(v):
         return "mac"
-    if PHONE.match(v):
+    if PHONE.match(v) or US_PHONE.match(v):
         return "phone"
     if PLACE.match(v):
         return "place"
@@ -153,7 +154,7 @@ def normalise(kind: str, value: str) -> str:
         return ":".join(digits[i:i + 2] for i in range(0, 12, 2))
     if kind == "phone":
         try:
-            number = phonenumbers.parse(v, None)
+            number = phonenumbers.parse(US_PHONE.sub(r"+1\1\2\3", v), None)
         except phonenumbers.NumberParseException as exc:
             raise BadTarget("Start with + and the country code, such as +1 202 555 0143.") from exc
         if not phonenumbers.is_possible_number(number):

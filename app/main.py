@@ -99,7 +99,9 @@ def create_case(body: NewCase):
     values = [v.strip() for v in (body.name, body.purpose, body.basis, body.scope)]
     if not values[0] or len(values[1]) < 10 or len(values[2]) < 3:
         raise HTTPException(422, "Fill in the name, purpose and authorization.")
-    case_id = store().run("INSERT INTO cases(name,purpose,basis,scope,created_at) VALUES(?,?,?,?,?)", *values, now())
+    # SQLite would give a new case the number of the last deleted one, and the activity log would show both under it.
+    case_id = store().run("INSERT INTO cases(id,name,purpose,basis,scope,created_at) SELECT max(n)+1,?,?,?,?,? FROM "
+                          "(SELECT 0 AS n UNION SELECT id FROM cases UNION SELECT case_id FROM log)", *values, now())
     store().log("case opened", f"purpose: {values[1]} | authorization: {values[2]}", case_id)
     return get_case(case_id)
 

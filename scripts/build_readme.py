@@ -36,7 +36,8 @@ def contents(headings: dict) -> str:
     """One line for each category, with its sub-categories. `headings` maps (area, category, group) to the link GitHub gives it."""
     lines = []
     for area in toolbox.load()["areas"]:
-        lines.append(f"- **[{area['title']}](#{headings[area['title'],]})**: {area['note']}")
+        count = sum(len(group["tools"]) for page in area["categories"] for group in page["groups"])
+        lines.append(f"- **[{area['title']}](#{headings[area['title'],]})**, {count} tools: {area['note']}")
         for page in area["categories"]:
             groups = ", ".join(f"[{g['title']}](#{headings[area['title'], page['title'], g['title']]})" for g in page["groups"])
             lines.append(f"  - [{page['title']}](#{headings[area['title'], page['title']]}): {groups}")

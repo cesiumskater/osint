@@ -19,6 +19,7 @@ a { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 [hidden] { display: none !important; }
 main:focus { outline: none; }
+#menus, .drop, .scroll { scrollbar-color: var(--soft) transparent; } /* some browsers draw a white bar here in the dark theme */
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 8px; top: 8px; background: var(--panel); padding: 8px; z-index: 2000; }
 
@@ -44,7 +45,7 @@ header { position: sticky; top: 0; z-index: 1000; display: flex; gap: 0 20px; al
 .index li:last-child { margin-bottom: 0; }
 .drop .index, .columns.wide .index { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px 32px; }
 .drop .index li, .columns.wide .index li { margin: 0; }
-.cat { font-weight: 600; text-decoration: none; }
+.cat { display: inline-block; padding: 1px 0; font-weight: 600; text-decoration: none; } /* at least 24 px tall, to be easy to hit */
 .cat:hover { text-decoration: underline; }
 .subs { font-size: 13.5px; line-height: 1.5; color: var(--soft); }
 .subs a { color: inherit; text-decoration: none; }
@@ -143,11 +144,12 @@ progress { width: 100%; height: 6px; accent-color: var(--accent); }
 .columns h2 { font-size: 20px; margin: 0 0 2px; padding-top: 12px; border-top: 2px solid var(--accent); }
 .columns h2 a, .education > h2 a { color: inherit; text-decoration: none; }
 .columns h2 a:hover, .education > h2 a:hover { text-decoration: underline; }
-.columns h3 { margin-top: 0; }
+.columns .career { font-size: 15px; margin: 0 0 4px; padding: 0; border: 0; }
+.columns .career a { color: var(--accent); }
 .education { margin-top: 44px; padding-top: 14px; border-top: 2px solid var(--line); }
 .education > h2 { font-size: 20px; margin: 0 0 2px; }
 .path { margin: 0; padding-left: 20px; font-size: 14px; }
-.path a { color: var(--ink); text-decoration: none; }
+.path a { display: inline-block; padding: 2px 0; color: var(--ink); text-decoration: none; }
 .path a:hover { color: var(--accent); text-decoration: underline; }
 .path li::marker { color: var(--soft); }
 .foot { margin-top: 32px; }
@@ -167,6 +169,7 @@ progress { width: 100%; height: 6px; accent-color: var(--accent); }
 .tool .where { font-size: 13px; line-height: 1.45; color: var(--soft); text-decoration: none; padding-top: 1px; }
 .tool .where:hover { color: var(--accent); text-decoration: underline; }
 .paid { color: var(--lead); font-weight: 500; white-space: nowrap; }
+.more { margin-top: 12px; }
 
 /* Category pages */
 .browse { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; align-items: start; }

@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from app import toolbox  # noqa: E402
 
 AGENT = "osint-workbench-link-check/1.0 (+https://github.com/cesiumskater/osint)"
-REFUSED = (401, 403, 405, 406, 429, 503)
+REFUSED = (401, 403, 405, 406, 429, 464, 503)  # 464: the site wants HTTP/2, which every browser speaks and this script does not
 
 
 def links():
@@ -36,9 +36,11 @@ async def check(client, limit, name, url, where) -> tuple[str, str]:
             async with client.stream("GET", url) as r:  # the headers are enough
                 status, landed = r.status_code, r.url
         except httpx.HTTPError as exc:
-            return "No answer", f"{name} ({where}): {url} {type(exc).__name__}"
+            return "No answer, try again later", f"{name} ({where}): {url} {type(exc).__name__}"
     if status in REFUSED:
         return "Refuses scripts, check in a browser", f"{name} ({where}): {url} {status}"
+    if status >= 500:
+        return "No answer, try again later", f"{name} ({where}): {url} {status}"
     if status >= 400:
         return "Broken", f"{name} ({where}): {url} {status}"
     if owner(landed) != owner(url):
@@ -50,7 +52,7 @@ async def main() -> int:
     limit = asyncio.Semaphore(8)
     async with httpx.AsyncClient(headers={"User-Agent": AGENT}, follow_redirects=True, timeout=30) as client:
         results = await asyncio.gather(*(check(client, limit, *link) for link in links()))
-    for verdict in ("Broken", "No answer", "Moved", "Refuses scripts, check in a browser"):
+    for verdict in ("Broken", "No answer, try again later", "Moved", "Refuses scripts, check in a browser"):
         found = sorted(text for v, text in results if v == verdict)
         if found:
             print(f"\n{verdict} ({len(found)})", *found, sep="\n  ")
