@@ -11,16 +11,9 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header>
-  <a class="brand" href="#/">OSINT Workbench</a>
-  <nav aria-label="Main">
-    <a href="#/">Cases</a>
-    <a href="#/learn">Learn</a>
-    <a href="#/map">Map</a>
-    <a href="#/triage">CVE triage</a>
-    <a href="#/toolbox">Toolbox</a>
-    <a href="#/sources">Sources</a>
-    <a href="#/activity">Activity</a>
-  </nav>
+  <a class="brand" href="#/"><img src="icon.svg" alt="" width="22" height="22">OSINT Workbench</a>
+  <button id="menu-button" type="button" aria-expanded="false" aria-controls="menus">Menu</button>
+  <nav id="menus" aria-label="Main"></nav>
 </header>
 <main id="main" tabindex="-1"></main>
 <div id="toast" role="status" aria-live="polite"></div>

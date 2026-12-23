@@ -13,54 +13,80 @@
   ["Origin", "Where the data was first recorded. Ten sites that copy one register are one origin, so they cannot confirm each other."]
  ],
  "playbooks": [
-  {"title": "Check a website", "start": "A domain name", "question": "Who runs this site, and is its story believable?", "steps": [
+  {"title": "Check a website", "types": ["domain"], "start": "A domain name", "question": "Who runs this site, and is its story believable?", "steps": [
    ["Look up the domain", "Registration date, name servers, mail setup, subdomains", "Compare the registration date with how long the business says it has existed"],
    ["Look up the main IP address", "Hosting company and network", "Shared hosting is normal. Do not link sites only because they share an address"],
-   ["Open it in the Wayback Machine (Toolbox)", "What the site said in the past", "Look for old names, addresses and contact details"],
+   ["Read old versions of it (Wayback Machine)", "What the site said in the past", "Look for old names, addresses and contact details"],
    ["Look up the company named on the site", "Legal name, country, status", "Do the address and founding year match the site?"]],
    "stop": "Stop when two independent sources support who runs it, or when you have shown that this cannot be confirmed."},
-  {"title": "Check a suspicious email", "start": "A message you received", "question": "Is this message what it claims to be?", "steps": [
-   ["Paste the headers into a header analyzer (Toolbox)", "The server that really sent it", "Trust the earliest server run by a provider you know. Senders can fake the rest"],
+  {"title": "Check a suspicious email", "types": ["email"], "start": "A message you received", "question": "Is this message what it claims to be?", "steps": [
+   ["Paste the headers into a header analyzer (MXToolbox)", "The server that really sent it", "Trust the earliest server run by a provider you know. Senders can fake the rest"],
+   ["Run the saved message through detection rules (Sublime EML Analyzer)", "What looks wrong, and why", "The message leaves your computer, so do not do this with private mail"],
    ["Look up the sender's domain", "Age, DMARC policy, danger flags", "A domain registered days ago is a warning sign"],
    ["Look up the sending IP address", "Network and attack reports", "Does the sender's company really use this network?"],
    ["Look up the domain of any link, without opening it", "Danger flags and past scans", "Write it as example[.]com in your notes"]],
    "stop": "Stop when you can say safe, suspicious or malicious, with two reasons. Then report it to your provider."},
-  {"title": "Research a company", "start": "A company name", "question": "Is this a real company in good standing?", "steps": [
+  {"title": "Research a company", "types": ["company"], "start": "A company name", "question": "Is this a real company in good standing?", "steps": [
    ["Look up the exact legal name", "LEI, country, status, contracts", "Choose the right entity from the candidates first"],
-   ["Check the national register (Toolbox)", "Officers, address, filings", "This is the official record, so it outranks directories"],
-   ["Search sanctions lists, including aliases (Toolbox)", "Possible matches", "A name match is only a lead. Compare address and registration number"],
-   ["Search CourtListener (Toolbox)", "Lawsuits and bankruptcies", "Being sued is not the same as losing"],
+   ["Check the national register (UK Companies House, OpenCorporates)", "Officers, address, filings", "This is the official record, so it outranks directories"],
+   ["Search sanctions lists, including aliases (OpenSanctions, OFAC sanctions search)", "Possible matches", "A name match is only a lead. Compare address and registration number"],
+   ["Search court records (CourtListener)", "Lawsuits and bankruptcies", "Being sued is not the same as losing"],
    ["Look up the official website", "Domain age and setup", "Use the website playbook"]],
    "stop": "Stop when identity, status and sanctions are each confirmed or marked as unconfirmed."},
-  {"title": "Follow a username", "start": "A username in a legitimate case", "question": "Which accounts belong to the same person?", "steps": [
+  {"title": "Follow a username", "types": ["username"], "start": "A username in a legitimate case", "question": "Which accounts belong to the same person?", "steps": [
    ["Look up the username", "Public accounts with that name", "The same name on two sites proves nothing by itself"],
    ["Look for linked accounts", "Accounts the owner connected", "A signed proof or a link in both directions is strong. One-way links are weaker"],
    ["Compare join dates, languages and topics", "Support or contradiction", "Write down what does not fit"],
-   ["Confirm other hits by hand (WhatsMyName, Toolbox)", "More possible accounts", "Expect false hits"]],
+   ["Check more sites (Maigret, Sherlock)", "More possible accounts", "Expect false hits. Open each one yourself"]],
    "stop": "Stop when your question is answered. Do not collect family, health, beliefs or home address on the way."},
-  {"title": "Triage a security alert", "start": "An IP address, domain or hash from a log", "question": "Is this a threat to us, and how urgent is it?", "steps": [
+  {"title": "Triage a security alert", "types": ["ip", "hash", "asn"], "start": "An IP address, domain or hash from a log", "question": "Is this a threat to us, and how urgent is it?", "steps": [
    ["Look up the indicator", "Network, attack reports, danger flags", "Separate \"scans everyone\" from \"is after us\""],
    ["Check the dates", "Whether reports are current", "Addresses change hands. Old reports mislead"],
    ["Look up any CVE involved, or paste a list into CVE triage", "Exploitation and severity", "Known exploited comes first, whatever the score"],
-   ["Map the behaviour in MITRE ATT&CK (Toolbox)", "What usually comes next", "Use it to decide what to search for in your own logs"]],
+   ["Map the behavior (MITRE ATT&CK)", "What usually comes next", "Use it to decide what to search for in your own logs"]],
    "stop": "Stop when you can choose to block, watch or close it, and can say why."},
-  {"title": "Find where a photo was taken", "start": "A photo you are allowed to examine", "question": "Where and when was this taken?", "steps": [
-   ["Read the metadata on your own computer (ExifTool, Toolbox)", "Time, camera, sometimes location", "Metadata can be missing or edited"],
-   ["Search for older copies (TinEye, Toolbox)", "The earliest known version", "An old copy can disprove a \"today\" claim at once"],
+  {"title": "Find where a photo was taken", "types": ["place"], "start": "A photo you are allowed to examine", "question": "Where and when was this taken?", "steps": [
+   ["Read the metadata on your own computer (ExifTool)", "Time, camera, sometimes location", "Metadata can be missing or edited"],
+   ["Search for older copies (Google Images, TinEye, Yandex Images)", "The earliest known version", "An old copy can disprove a \"today\" claim at once"],
    ["List visible clues: signs, roads, plants, skyline", "A region to search", "Write the clues down before you start guessing"],
    ["Look up the coordinates you suspect", "Address, landmarks, elevation, daylight", "Match at least three fixed features"],
-   ["Check shadows and past weather (Toolbox)", "The time of day", "Shadows that do not fit mean the claimed time is wrong"]],
+   ["Check the shadows (SunCalc)", "The time of day", "Shadows that do not fit mean the claimed time is wrong"]],
    "stop": "Stop if it shows a private home or a minor, unless that is the authorized purpose."},
-  {"title": "Trace a crypto scam payment", "start": "An address from a victim's records", "question": "Where did the money go?", "steps": [
+  {"title": "Trace a crypto scam payment", "types": ["crypto"], "start": "An address from a victim's records", "question": "Where did the money go?", "steps": [
    ["Look up the address", "Balance, activity, sanctions, ransomware reports", "Check every character against the victim's own record"],
-   ["Read scam reports (Chainabuse, Toolbox)", "Other victims", "Reports are unverified"],
-   ["Follow large payments in an explorer (Toolbox)", "The exchange that received them", "Labels are estimates. Mixing services break the trail"]],
+   ["Read scam reports (Chainabuse)", "Other victims", "Reports are unverified"],
+   ["Follow large payments in an explorer (Blockchair, Arkham)", "The exchange that received them", "Labels are estimates. Mixing services break the trail"]],
    "stop": "Stop at the exchange. Only police or a court can ask it who owns an account. Give the victim the record to report."},
-  {"title": "Check a vehicle before buying", "start": "A VIN", "question": "Does the vehicle match its advert?", "steps": [
+  {"title": "Check a vehicle before buying", "types": ["vin"], "start": "A VIN", "question": "Does the vehicle match its advert?", "steps": [
    ["Look up the VIN", "Make, model, year, factory, recalls", "A failed check digit usually means a typing mistake"],
-   ["Run NICB VINCheck and NHTSA recalls (Toolbox)", "Theft, total loss, open recalls", "No record is not proof of a clean history"],
+   ["Check for theft or a total loss (NICB VINCheck)", "What US insurers reported", "No record is not proof of a clean history"],
    ["Compare with the advert and the plate on the car", "Mismatches", "Check that the VIN is the same everywhere on the car"]],
-   "stop": "Stop at the vehicle. Finding out who owned it is a different question, with legal limits."}
+   "stop": "Stop at the vehicle. Finding out who owned it is a different question, with legal limits."},
+  {"title": "Decide which flaw to patch first", "types": ["cve"], "start": "A CVE, or a scanner report full of them", "question": "What do we fix today, and what can wait?", "steps": [
+   ["Paste the whole report into CVE triage", "Each CVE sorted by exploitation, severity and likelihood", "Known exploited comes first, whatever the score"],
+   ["Check that you run the affected version", "A shorter list that is really yours", "Scanners guess from version numbers. Confirm before you wake anyone up"],
+   ["Look for public exploit code (Exploit-DB)", "How easy an attack would be", "Working code for a system on the internet means today, not next week"],
+   ["Read the vendor's own advisory", "The fix, or a way to reduce the risk until it exists", "Write down who decided to wait, and why"]],
+   "stop": "Stop when every flaw has an owner and a date, or a written reason to accept it."},
+  {"title": "Pivot from one indicator to the rest", "types": ["domain", "ip"], "start": "A domain or address you already know is hostile", "question": "What else do the same people run?", "steps": [
+   ["Look up the indicator", "Dates, hosting, certificates and related names", "Note when it was active. Old addresses change hands"],
+   ["Follow the DNS history (Validin, Silent Push)", "Other domains that shared the address at the same time", "Ignore shared hosting and big cloud providers. They link everyone to everyone"],
+   ["Compare certificates, page titles and server settings (Censys, urlscan.io)", "A pattern that few other sites share", "One match is luck. Three unusual ones are a pattern"],
+   ["Search public reports for what you found (ORKL)", "Whether someone has named this group", "Quote their evidence, not only their conclusion"]],
+   "stop": "Stop when new results no longer share your pattern. Give each link a confidence level, and say what would prove you wrong."},
+  {"title": "Profile a threat group", "types": [], "start": "A group's name from the news or a report", "question": "Should we worry about this group, and what would we see?", "steps": [
+   ["Match the names (ETDA Threat Group Cards, Malpedia)", "Every name used for the same group", "Vendors draw the lines differently, so names overlap without being equal"],
+   ["Read who they attack and why (ORKL, CISA advisories)", "Industries, countries and goals", "Compare with your own. If nothing fits, say so and move on"],
+   ["List their techniques (MITRE ATT&CK Groups)", "How they get in, move and take data", "Techniques last for years. Addresses last for days"],
+   ["Check which techniques you could detect (ATT&CK Navigator)", "Your gaps, on one page", "This list is what a hunter or detection engineer needs from you"]],
+   "stop": "Stop when you can say in three sentences who they are, whether you are a likely target, and what to look for."},
+  {"title": "Run your first threat hunt", "types": [], "start": "Logs you are allowed to search, and one question", "question": "Is this technique being used here, without an alarm?", "steps": [
+   ["Pick one behavior (HEARTH, LOLBAS)", "A guess you can test, such as: someone uses certutil to download files", "Too wide: find hackers. Good: one program, one behavior, one week"],
+   ["Check that your logs would show it (Sysmon)", "The event numbers you need", "If the log does not exist, that is your first finding"],
+   ["Borrow a query and run it (Sigma rules, Detection Studio)", "Every time it happened, mostly for normal reasons", "Count by computer and user. The rare ones deserve a look"],
+   ["Prove the query works (Atomic Red Team)", "Your own harmless test in the results", "Only on a machine you may test. No result means the query is broken, not that you are safe"],
+   ["Write it down, whatever you found", "A new detection, a fix, or a gap to close", "A hunt that finds nothing but improves the logs was worth it"]],
+   "stop": "Stop when the question has an answer or the time you set is up. If you find something real, stop hunting and call incident response."}
  ],
  "before": ["What question am I answering, and who asked it?", "Am I allowed to look here, under the law, the site's terms and my agreement?", "Is there a less intrusive way to find out?", "Who could be hurt if this leaked, or if I am wrong?", "Would I be comfortable explaining this search to the person, or to a judge?"],
  "boundaries": {
@@ -94,6 +120,16 @@
   ["OPSEC", "Protecting yourself and your investigation from being noticed or exposed."],
   ["Sock puppet", "An account under an invented identity. Often against platform rules, and sometimes illegal."],
   ["Doxing", "Publishing someone's private details to expose or harm them."],
-  ["False positive", "A result that looks like a match but is not."]
+  ["False positive", "A result that looks like a match but is not."],
+  ["TTP", "Tactics, techniques and procedures: how an attacker works, not which address they used today."],
+  ["C2", "Command and control: the server that malware calls for orders."],
+  ["SIEM", "A system that gathers logs from everywhere so you can search them together."],
+  ["EDR", "Endpoint detection and response: software that watches each computer and can act on it."],
+  ["Sandbox", "A sealed computer where a suspicious file can run without doing harm."],
+  ["Passive DNS", "A record of which names pointed to which addresses in the past."],
+  ["Sigma and YARA", "Shared rule formats. Sigma describes suspicious log events, and YARA describes suspicious files."],
+  ["TLP", "Traffic Light Protocol: colors that say how far a piece of intelligence may be shared."],
+  ["Threat hunting", "Searching your own systems for attackers that no alarm has caught."],
+  ["Refang, defang", "Defanging breaks a dangerous link on purpose, as in hxxp://example[.]com. Refanging puts it back."]
  ]
 }

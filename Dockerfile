@@ -6,6 +6,8 @@ RUN pip install --no-cache-dir -r requirements.txt \
  && useradd --system --uid 10001 --no-create-home app \
  && mkdir /data && chown app /data
 COPY app ./app
+COPY toolbox ./toolbox
+COPY education ./education
 USER app
 VOLUME /data
 EXPOSE 8088

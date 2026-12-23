@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import __version__, config, engine, feeds, guidance, net, report, targets, toolbox, triage
+from . import __version__, config, engine, feeds, finder, guidance, net, report, targets, toolbox, triage
 from .db import Store, now
 from .sources import REGISTRY
 
@@ -64,6 +64,11 @@ class NewLookup(BaseModel):
 
 class Text(BaseModel):
     text: str = Field(min_length=1, max_length=50_000)
+
+
+class Question(BaseModel):
+    text: str = Field(max_length=300)
+    type: str = ""  # set when the text is one value of a known type
 
 
 def store() -> Store:
@@ -254,7 +259,16 @@ def case_points(case_id: int):
 
 @app.get("/api/toolbox")
 def get_toolbox():
-    return toolbox.load()
+    return toolbox.menu()
+
+
+@app.post("/api/find")
+def find_tools(body: Question):  # POST keeps what you type out of the address, and so out of any server log
+    if not body.type:
+        return finder.find(body.text)
+    if body.type not in targets.TYPES:
+        raise HTTPException(422, "Unknown type.")
+    return {"tools": finder.for_value(body.type, body.text)}
 
 
 app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")

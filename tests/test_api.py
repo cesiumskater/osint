@@ -136,3 +136,14 @@ def test_triage_refuses_without_kev(client):
     assert client.post("/api/triage", json={"text": "nothing here"}).status_code == 422
     r = client.post("/api/triage", json={"text": "CVE-2021-44228"})
     assert r.status_code == 502 and "misleading" in r.json()["detail"]
+
+
+def test_toolbox_and_search(client):
+    box = client.get("/api/toolbox").json()
+    assert [a["slug"] for a in box["areas"]] == ["osint", "threat-intelligence", "threat-hunting"] and len(box["education"]) == 4
+    r = client.post("/api/find", json={"text": "hxxps://evil[.]example[.]com/login"}).json()
+    assert r["value"]["value"] == "evil.example.com" and r["tools"][0]["filled"]
+    assert client.post("/api/find", json={"text": "is this link safe"}).json()["tools"]
+    assert {"RIPEstat", "VirusTotal"} <= {t["name"] for t in client.post("/api/find", json={"text": "1.1.1.1", "type": "ip"}).json()["tools"]}
+    assert client.post("/api/find", json={"text": "x", "type": "nope"}).status_code == 422
+    assert client.post("/api/find", json={"text": "x" * 301}).status_code == 422
