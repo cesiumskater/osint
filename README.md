@@ -78,34 +78,30 @@ this app and touches no other.
 
 **This deletes every case, note, saved page and log entry in this app, for good.** Export what you want to keep first.
 
-In the `osint` folder:
+These work from any folder. They go by project name, so first check with `docker compose ls --all` that no other project of yours is
+called `osint`.
 
 ```
-docker compose down --volumes --rmi all
-docker image prune --force --filter "label=com.docker.compose.project=osint"
+docker rm --force --volumes $(docker ps --all --quiet --filter "label=com.docker.compose.project=osint")
+docker compose --project-name osint down --volumes --rmi all
+docker image prune --all --force --filter "label=com.docker.compose.project=osint"
 ```
 
-That removes this app's container, network, data volume and images. Everything else in Docker stays. Do not use
-`docker system prune` for this: it reaches into all your projects.
+That removes this app's containers, network, data volume and images, including any container that you started by hand with the Run
+button in Docker Desktop. Everything else in Docker stays. If the first command says that it needs at least 1 argument, there were
+no containers left, so carry on. Do not use `docker system prune` for this: it reaches into all your projects.
 
 Each of these should now list nothing:
 
 ```
-docker ps --all --filter "name=osint-workbench"
-docker volume ls --filter "name=osint_workbench-data"
-docker image ls osint-workbench
+docker ps --all --filter "label=com.docker.compose.project=osint"
+docker volume ls --filter "label=com.docker.compose.project=osint"
+docker image ls --filter "label=com.docker.compose.project=osint"
 ```
 
 Your keys are in the `.env` file, so delete the folder too. Run `cd ..`, then `Remove-Item -Recurse -Force osint` in PowerShell,
 or `rm -rf osint` on macOS and Linux. Deleting does not overwrite the disk, so if a key matters, also revoke it at the site that
 gave it to you.
-
-If the folder is already gone, this does the same as the first command, from anywhere. It goes by project name, so first check with
-`docker compose ls --all` that no other project of yours is called `osint`.
-
-```
-docker compose --project-name osint down --volumes --rmi all
-```
 
 **Optional: the build cache.** Docker keeps one cache for all your projects. It can still hold a copy of this app's public code,
 but never your cases or keys. This clears whatever no image is using. Your other containers, images and volumes stay, and their

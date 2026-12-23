@@ -8,6 +8,8 @@ RUN pip install --no-cache-dir -r requirements.txt \
 COPY app ./app
 COPY toolbox ./toolbox
 COPY education ./education
+# Copied files keep the permissions they had on your computer. If those were private, the app could not read its own code.
+RUN chmod -R a+rX /srv
 USER app
 VOLUME /data
 EXPOSE 8088
