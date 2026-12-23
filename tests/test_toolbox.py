@@ -193,8 +193,8 @@ def test_docker_copies_the_folders_and_the_readme_cleans_up_only_this_app():
     # The app runs as its own user. Files keep the permissions they had on the computer that built the image, and some Linux
     # computers make them private, so the build has to open them up: after the last copy, and while it is still root.
     assert docker.rindex("\nCOPY ") < docker.index("\nRUN chmod -R a+rX /srv\n") < docker.index("\nUSER app\n")
-    prunes = re.findall(r"^docker image prune .*$", README, re.M)
-    assert prunes and all(p.endswith('--filter "label=com.docker.compose.project=osint"') for p in prunes)
+    deletes = re.findall(r"^docker (?:image prune|rm) .*$", README, re.M)
+    assert len(deletes) == 3 and all('--filter "label=com.docker.compose.project=osint"' in d for d in deletes)
     assert not re.search(r"^docker (system|volume|container|network) prune", README, re.M)  # these reach into other projects
 
 
