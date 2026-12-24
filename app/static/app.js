@@ -49,12 +49,14 @@ function toast(text) {
 const when = iso => iso ? new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "";
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const anchor = title => title.toLowerCase().replace(/[^\w\- ]/g, "").replaceAll(" ", "-"); // same rule as app/toolbox.py
-const lower = s => /^[A-Z][a-z ]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s; // "Email" to "email", but "IP address" stays
+const lower = s => /^(?!Windows )[A-Z][a-z ]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s; // "Email" to "email", but "IP address" and "Windows event logs" stay
 const status = s => h("span", { class: `status ${s}` }, s[0] + s.slice(1).toLowerCase());
 
 function table(heads, rows) {
-  return h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, heads.map(x => h("th", { scope: "col" }, x)))),
+  const box = h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, heads.map(x => h("th", { scope: "col" }, x)))),
     h("tbody", {}, rows.map(r => h("tr", {}, r.map(c => h("td", {}, c)))))));
+  if (!box.querySelector("a, button")) box.tabIndex = 0; // nothing inside takes the focus, so let the arrow keys scroll the table itself
+  return box;
 }
 
 function form(onsubmit, ...kids) {
@@ -347,7 +349,7 @@ async function triagePage() {
           [x.cvss === null ? "none" : x.cvss.toFixed(1), x.disagree && h("div", { class: "small error" }, x.scores.map(s => `${s.origin} ${s.score}`).join(", "))],
           x.epss === null ? "none" : percent(x.epss),
           [x.action, x.kev_added && h("div", { class: "small soft" }, `In CISA's exploited list since ${x.kev_added}${x.ransomware ? "; used in ransomware" : ""}.`)]]))),
-        h("p", { class: "small soft" }, "CVSS is the highest score published by the vendor or CISA. NVD's own score appears in a full CVE lookup inside a case."));
+        h("p", { class: "small soft" }, "CVSS is the highest score published by the vendor or CISA. NVD's own score, if it gave one, appears in a full CVE lookup inside a case."));
     },
       h("label", {}, "Text containing CVEs", h("textarea", { name: "text", required: true, rows: 5, placeholder: "CVE-2021-44228, CVE-2024-3094" })),
       h("button", { class: "primary", type: "submit" }, "Triage"))), result);
@@ -360,13 +362,23 @@ const toolRow = (t, where) => h("li", { class: where ? "tool placed" : "tool" },
   h("div", {}, t.note, t.use && h("div", { class: "use" }, `Use it to ${t.use}.`)),
   where && h("a", { class: "where", href: where.href }, where.text));
 const toolRows = (tools, where) => h("ul", { class: "tools" }, tools.map(t => toolRow(t, where && where(t))));
-const inTools = t => ({ href: `#/tools/${t.path.join("/")}`, text: `${t.titles[1]}, ${lower(t.titles[2])}` });
+const inTools = t => ({ href: `#/tools/${t.path.join("/")}`, text: `${t.titles[1]}: ${lower(t.titles[2])}` });
 const inEducation = t => ({ href: `#/education/${t.path.join("/")}`, text: t.titles[0] });
+
+function firstRows(tools, most) { // the server puts the best tool for each job first, so the rest can wait behind a button
+  if (tools.length <= most + 2) return toolRows(tools, inTools);
+  const list = toolRows(tools.slice(0, most), inTools), rest = tools.slice(most);
+  const more = h("button", { type: "button", class: "more", onclick: () => {
+    const rows = rest.map(t => toolRow(t, inTools(t)));
+    list.append(...rows); more.remove(); rows[0].querySelector("a").focus();
+  } }, `Show ${rest.length} more`);
+  return [list, more];
+}
 
 function valueTools(tools, value) { // ready to open first, then the ones that need a paste
   const [ready, byHand] = [tools.filter(t => t.filled), tools.filter(t => !t.filled)];
-  return [ready.length > 0 && [h("h2", {}, "Open with ", h("span", { class: "mono" }, value), " filled in"), toolRows(ready, t => t.path && inTools(t))],
-    byHand.length > 0 && [h("h2", {}, ready.length ? "Paste it in yourself" : "Tools that take it"), toolRows(byHand, t => t.path && inTools(t))]];
+  return [ready.length > 0 && [h("h2", {}, "Open with ", h("span", { class: "mono" }, value), " filled in"), firstRows(ready, 10)],
+    byHand.length > 0 && [h("h2", {}, ready.length ? "Paste it in yourself" : "Tools that take it"), firstRows(byHand, ready.length ? 5 : 10)]];
 }
 
 const allTools = () => BOX.areas.flatMap(a => a.categories.flatMap(c => c.groups.flatMap(g => g.tools)));
@@ -387,9 +399,9 @@ const categoryList = area => h("ul", { class: "index" }, area.categories.map(c =
 }));
 
 const isPath = page => page.title.startsWith("Become"); // a career path has steps in order; the other pages do not
-function educationPaths() {
+function educationPaths(heading) { // "h3" below the Education heading of the front page, "h2" on the page of its own
   return h("div", { class: "columns four" }, BOX.education.map(p => h("section", {},
-    h("h3", {}, h("a", { class: "cat", href: `#/education/${p.slug}` }, p.title)), h("p", { class: "small soft" }, p.note),
+    h(heading, { class: "career" }, h("a", { class: "cat", href: `#/education/${p.slug}` }, p.title)), h("p", { class: "small soft" }, p.note),
     h(isPath(p) ? "ol" : "ul", { class: "path" }, p.groups.map(g => h("li", {}, h("a", { href: `#/education/${p.slug}/${g.slug}` }, g.title)))))));
 }
 
@@ -428,7 +440,7 @@ async function homePage() {
       h("p", { class: "small soft" }, a.note), categoryList(a)))),
     h("section", { class: "education" }, h("h2", {}, h("a", { href: "#/education" }, "Education")),
       h("p", { class: "soft" }, "Courses, books and practice from the people who made them, kept apart from the tools. New here? ", h("a", { href: "#/learn" }, "See how research works"), " first."),
-      educationPaths()));
+      educationPaths("h3")));
 
   let asked = 0, timer;
   async function ask() {
@@ -438,11 +450,13 @@ async function homePage() {
     if (!text) { answer.hidden = kind.hidden = true; browse.hidden = false; status.textContent = ""; return; }
     let r;
     try { r = await api("/find", { method: "POST", body: { text: input.value } }); }
-    catch (e) { r = null; if (turn === asked && view === mine) answer.replaceChildren(h("p", { class: "error" }, e.message)); }
-    if (turn !== asked || view !== mine) return; // a later keystroke already has a newer answer
+    catch (e) { r = null; if (turn === asked && view === mine) answer.replaceChildren(h("p", { class: "error", role: "alert" }, e.message)); }
+    const found = r && !r.problem && (r.value || r.tools.length || r.education.length);
+    if (r && !found) await new Promise(ok => setTimeout(ok, 500)); // half a word finds nothing, so let you finish it
+    if (turn !== asked || view !== mine || input.value.trim() !== text) return; // a later keystroke has a newer answer
     if (r) answer.replaceChildren(...results(r).flat(Infinity).filter(Boolean));
     kind.textContent = r?.value?.name || ""; kind.hidden = !r?.value;
-    status.textContent = r ? `${plural([r.named, r.tools, r.education, r.names].flat().length, "result")} found` : "";
+    status.textContent = r ? r.problem || `${plural([r.named, r.tools, r.education, r.names].flat().length, "result")} found` : "";
     answer.hidden = false; browse.hidden = true;
   }
   input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(ask, 90); });
@@ -456,7 +470,7 @@ async function homePage() {
   if (matchMedia("(hover: hover)").matches) input.focus({ preventScroll: true });
 }
 
-// --- one category, with its neighbours beside it --------------------------------------------
+// --- one category, with its neighbors beside it --------------------------------------------
 const LEARN_MORE = { osint: "osint-analyst", "threat-intelligence": "threat-intelligence-analyst", "threat-hunting": "threat-hunter" };
 
 function side(label, items) {
@@ -493,7 +507,7 @@ async function educationPage(slug, group) {
   const page = BOX.education.find(p => p.slug === slug);
   if (!page) {
     return show(h("h1", {}, "Education"), h("p", { class: "soft" }, "From first steps to professional. These courses, books and practice sites belong to the people who made them."),
-      educationPaths(), h("h2", {}, "Built into this app"), h("ul", { class: "index" }, [["process", "How research works", "Six steps, from a question to a report"],
+      educationPaths("h2"), h("h2", {}, "Built into this app"), h("ul", { class: "index" }, [["process", "How research works", "Six steps, from a question to a report"],
         ["playbooks", "Playbooks", "Step-by-step guides for common jobs"], ["boundaries", "Boundaries", "What is fine, what needs advice, and what is never fine"],
         ["practice", "Practice cases", "Safe, public targets to try"], ["words", "Words", "What the terms mean"]].map(([to, title, note]) =>
         h("li", {}, h("a", { class: "cat", href: `#/learn/${to}` }, title), h("div", { class: "subs" }, note)))));
@@ -597,11 +611,15 @@ async function route() {
   const decode = s => { try { return decodeURIComponent(s); } catch { return s; } }; // a hand-typed address can be malformed
   const [name = "", ...args] = location.hash.replace(/^#\/?/, "").split("/").map(decode);
   const mine = view;
+  document.title = "OSINT Workbench";
   try {
     if (!BOX) { [TYPES, BOX] = await Promise.all([api("/types"), api("/toolbox")]); buildMenus(); }
     const here = name === "tools" ? `tools/${args[0]}` : ["education", "learn"].includes(name) ? "education" : !name || !ROUTES[name] ? "" : "workbench";
     document.querySelectorAll(".menu").forEach(m => m.classList.toggle("here", m.dataset.key === here));
     await (ROUTES[name] || homePage)(...args);
+    // Name the page in the tab and the browser history, but never a case or a target: those do not belong there.
+    const heading = main.querySelector("h1");
+    if (view === mine && heading && ROUTES[name] && !["", "case", "lookup"].includes(name)) document.title = `${heading.textContent} | OSINT Workbench`;
   } catch (e) {
     if (view === mine) show(h("h1", {}, "Could not load this page"), h("p", { class: "error" }, e.message), h("button", { onclick: route }, "Try again"));
   }

@@ -12,8 +12,6 @@ Free, and enough to know whether you like the work.
 | [ATT&CK training](https://attack.mitre.org/resources/learn-more-about-attack/training/ "mitre attack framework beginner course") | free | MITRE's own lessons on using ATT&CK for intelligence |
 | [FIRST threat intelligence curriculum](https://www.first.org/global/sigs/cti/curriculum/ "beginner reading cti") | free | What the job covers, written by working analysts |
 | [CTI Fundamentals](https://github.com/curated-intel/CTI-fundamentals "beginner reading list cti") | free | The essential papers and guides, collected by Curated Intelligence |
-| [Traffic Light Protocol](https://www.first.org/tlp/ "tlp red amber green clear marking standard") | free | What each color lets you share, and with whom |
-| [STIX and TAXII](https://oasis-open.github.io/cti-documentation/ "share indicators format schema standard") | free | The standard format for intelligence, and the standard way to send it |
 
 ## Build skills
 

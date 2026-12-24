@@ -12,6 +12,7 @@ from .targets import TYPES
 ROOT = Path(__file__).parent.parent
 FREE = ("free", "free account")
 PAID = ("(paid tool)", "(paid)")  # tools, then courses and books. No prices anywhere: they go stale.
+COINS = ("bitcoin", "ethereum")  # for a tool that takes only one of the two. Those that take both say "crypto".
 # Sites whose useful part costs money. They may be listed, but never as free.
 PAID_SITES = ("whoxy.com", "pacer.uscourts.gov", "pcl.uscourts.gov", "dehashed.com", "whitepages.com", "intelius.com", "spokeo.com",
               "beenverified.com", "truthfinder.com", "ancestry.com", "newspapers.com", "carfax.com", "autocheck.com", "clearvin.com",
@@ -55,8 +56,8 @@ def _tool(cells: list[str]) -> dict:
     types, links = [], {}
     for kinds, address in TAKES.findall(takes):
         kinds = [k.strip() for k in kinds.split(",") if k.strip()]
-        if not set(kinds) <= set(TYPES):
-            raise ValueError(f"{name}: a tool can take {', '.join(TYPES)}")
+        if not set(kinds) <= {*TYPES, *COINS}:
+            raise ValueError(f"{name}: a tool can take {', '.join((*TYPES, *COINS))}")
         if address and not (kinds and address.startswith("https://") and "{q}" in address):
             raise ValueError(f"{name}: a fill-in address follows the kinds it takes, is https and contains {{q}}")
         types += kinds

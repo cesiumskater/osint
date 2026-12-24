@@ -1,4 +1,4 @@
-"""Newer sources against answers captured from the real services (tests/data/answers.json). No network."""
+"""Newer sources against answers in the form the real services send (tests/answers.json). No network."""
 import asyncio
 import json
 from pathlib import Path
@@ -10,7 +10,7 @@ from app import engine, net
 from app.db import Store
 from app.targets import normalise
 
-ANSWERS = json.loads((Path(__file__).parent / "data" / "answers.json").read_text(encoding="utf-8"))
+ANSWERS = json.loads((Path(__file__).parent / "answers.json").read_text(encoding="utf-8"))
 TEXT = {"lists.blocklist.de": "198.51.100.1\n8.8.4.4\n", "cinsscore.com": "8.8.4.4\n",
         "standards-oui.ieee.org": "Registry,Assignment,Organization Name,Organization Address\nMA-L,FCFBFB,\"Cisco Systems, Inc\",x\n",
         "gitlab.com": "id,codes,verified\n1,CVE-2021-44228;X,1\n"}

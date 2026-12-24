@@ -8,7 +8,6 @@ import pytest
 from app import finder, toolbox
 from scripts import build_readme
 
-MOST = 150  # tools in total. Every one has to earn its place
 BOX = toolbox.load()
 TOOLS = [t for a in BOX["areas"] for c in a["categories"] for g in c["groups"] for t in g["tools"]]
 COURSES = [t for p in BOX["education"] for g in p["groups"] for t in g["tools"]]
@@ -21,11 +20,20 @@ def names(text):
     return [t["name"] for t in found["named"] + found["tools"]]
 
 
-def test_the_list_stays_short_and_has_no_repeats():
-    assert 100 <= len(TOOLS) <= MOST
+def test_nothing_is_missing_and_nothing_is_listed_twice():
+    assert len(TOOLS) >= 300
     for key in ("name", "url"):
         for group in (TOOLS, COURSES):
             assert len({t[key].lower().rstrip("/") for t in group}) == len(group)
+        assert not {t[key] for t in TOOLS} & {t[key] for t in COURSES}  # tools and courses are kept apart
+
+
+def test_menus_can_list_the_sub_categories_with_commas():
+    titles = [g["title"] for a in BOX["areas"] for c in a["categories"] for g in c["groups"]]
+    assert not [t for t in titles if "," in t]  # "VPNs, proxies and Tor, Subdomains": where does one end?
+    for area in BOX["areas"]:
+        for page in area["categories"]:
+            assert 2 <= len(page["groups"]) <= 7 and all(2 <= len(g["tools"]) <= 7 for g in page["groups"]), page["title"]
 
 
 def test_tools_and_courses_use_their_own_labels():
@@ -142,18 +150,76 @@ def test_search_understands_the_question(question, wanted, within):
     ("8.8.8.8", "ip", "8.8.8.8"), ("evil-site[.]com", "domain", "evil-site.com"), ("hxxps://Evil[.]example[.]com/login?x=1", "domain", "evil.example.com"),
     ("who owns 8.8.8.8?", "ip", "8.8.8.8"), ("jane@example.com", "email", "jane@example.com"), ("CVE-2021-44228", "cve", "CVE-2021-44228"),
     ("@octocat", "username", "octocat"), ("44d88612fea8a8f36de82e1278abb02f", "hash", "44d88612fea8a8f36de82e1278abb02f"),
+    ("evil[.]com/files/setup.exe", "domain", "evil.com"), ("http://office-update.zip/", "domain", "office-update.zip"),
+    ("8.8.8.0/24", "ip", "8.8.8.0"), ("who called me from (202) 555-0143?", "phone", "+12025550143"), ("what is at 48.8584, 2.2945", "place", "48.85840,2.29450"),
 ])
 def test_search_recognizes_values(text, kind, value):
     r = finder.find(text)
     assert (r["value"]["type"], r["value"]["value"]) == (kind, value) and r["tools"]
     assert all(kind in t["types"] for t in TOOLS if t["name"] in names(text))
-    if text != "@octocat":
+    if kind not in ("username", "phone"):  # no site opens with one of these filled in
         assert any(t["filled"] and value.lower() in unquote(t["url"]).lower() for t in r["tools"])
 
 
-def test_search_explains_private_addresses_and_leaves_file_names_alone():
+@pytest.mark.parametrize("value", ["8.8.8.8", "example.com"])
+def test_a_pasted_value_starts_with_the_best_tool_for_each_job(value):
+    """Dozens of tools take an address or a domain. The page shows ten first, so those have to answer different questions."""
+    for filled in (True, False):
+        found = [t for t in finder.find(value)["tools"] if t["filled"] is filled]
+        jobs = [tuple(t["path"]) for t in found]
+        first = jobs[:len(set(jobs))]
+        assert len(set(first)) == len(first) and len(found) > len(first)
+        ranks = {t["name"]: t["rank"] for t in TOOLS}
+        assert [ranks[t["name"]] for t in found[:len(first)]] == sorted(ranks[t["name"]] for t in found[:len(first)])
+
+
+def test_a_bitcoin_address_never_opens_a_site_for_ethereum():
+    row = "| [{0}](https://{0}.org/) | free | n | do it <!-- {0} `https://{0}.org/{{q}}` --> |"
+    page = toolbox.parse("# T\n## G\n" + "\n".join(row.format(coin) for coin in toolbox.COINS))
+    assert [list(t["links"]) for t in page["groups"][0]["tools"]] == [["bitcoin"], ["ethereum"]]
+    coins = {"bitcoin": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", "ethereum": "0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe"}
+    for coin, value in coins.items():
+        (other,) = set(coins) - {coin}
+        shown = {t["name"]: t for t in finder.find(value)["tools"]}
+        assert {t["name"] for t in TOOLS if "crypto" in t["types"] or coin in t["types"]} == set(shown)
+        assert not {t["name"] for t in TOOLS if other in t["types"]} & set(shown)
+        assert all(value.lower() in shown[t["name"]]["url"].lower() for t in TOOLS if coin in t["links"])
+
+
+def test_aircraft_hex_codes_are_not_put_where_a_registration_belongs():
+    assert any(t["filled"] for t in finder.for_value("aircraft", "N628TS"))
+    assert not any(t["filled"] for t in finder.for_value("aircraft", "A835AF"))
+
+
+def test_search_answers_after_every_letter_of_a_link():
+    """The page asks as you type, so half a link is a normal question."""
+    for link, host in (("hxxps://evil[.]example[.]com/login", "evil.example.com"), ("http://[2001:4860:4860::8888]", "2001:4860:4860::8888"),
+                       ("[a report](https://example.com/a_(b))", "example.com"), ("https://user:pa]ss@example.com:8443/?q=[1]", "example.com")):
+        for end in range(1, len(link) + 1):
+            finder.find(link[:end])
+        assert finder.find(link)["value"]["value"] == host
+
+
+def test_search_explains_values_it_cannot_use_and_leaves_file_names_alone():
     assert "private" in finder.find("192.168.1.1")["problem"] and not names("192.168.1.1")
+    assert "country code" in finder.find("2025550143")["problem"]
     assert finder.find("invoice.pdf")["value"] is None
+
+
+@pytest.mark.parametrize("question, guide", [
+    ("who owns this website", "Check a website"), ("i think this online store is fake", "Check a website"), ("is this email phishing", "Check a suspicious email"),
+    ("is this supplier under sanctions", "Research a company"), ("find accounts by username", "Follow a username"), ("suspicious ip in my logs", "Triage a security alert"),
+    ("where was this photo taken", "Find where a photo was taken"), ("follow stolen crypto", "Trace a crypto scam payment"), ("used car history", "Check a vehicle before buying"),
+    ("which vulnerabilities should i patch first", "Decide which flaw to patch first"), ("what else is hosted on this server", "Pivot from one indicator to the rest"),
+    ("APT28", "Profile a threat group"), ("hunt for lateral movement", "Run your first threat hunt"), ("jane@example.com", "Check a suspicious email"),
+    ("decode base64", None), ("reverse image search", None), ("share indicators with partners", None), ("find subdomains of a company", None), ("", None),
+])
+def test_a_step_by_step_guide_comes_only_with_a_question_it_answers(question, guide):
+    assert [g["name"] for g in finder.find(question)["guides"]][:1] == ([guide] if guide else [])
+
+
+def test_every_playbook_can_be_found():
+    assert set(finder.GUIDES) == {p["title"] for p in finder._learn()["playbooks"]}
 
 
 def test_search_cannot_be_used_to_build_a_bad_link():
@@ -193,6 +259,8 @@ def test_docker_copies_the_folders_and_the_readme_cleans_up_only_this_app():
     # The app runs as its own user. Files keep the permissions they had on the computer that built the image, and some Linux
     # computers make them private, so the build has to open them up: after the last copy, and while it is still root.
     assert docker.rindex("\nCOPY ") < docker.index("\nRUN chmod -R a+rX /srv\n") < docker.index("\nUSER app\n")
+    starts = re.findall(r"^docker compose up .*$", README, re.M)
+    assert len(starts) == 2 and all("--wait" in s for s in starts)  # without it, Docker says "Started" while the app is crashing
     deletes = re.findall(r"^docker (?:image prune|rm) .*$", README, re.M)
     assert len(deletes) == 3 and all('--filter "label=com.docker.compose.project=osint"' in d for d in deletes)
     assert not re.search(r"^docker (system|volume|container|network) prune", README, re.M)  # these reach into other projects

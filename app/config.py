@@ -2,8 +2,10 @@
 import os
 from pathlib import Path
 
+from . import __version__
+
 DATA_DIR = Path(os.getenv("DATA_DIR", "./data"))
-USER_AGENT = "osint-workbench/1.0"
+USER_AGENT = f"osint-workbench/{__version__}"
 ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
 
 # Optional keys. Every one is free: no payment and no card. Never add a paid service here (see PAID_APIS).

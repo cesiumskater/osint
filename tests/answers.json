@@ -1,0 +1,144 @@
+{
+ "security.cloudflare-dns.com": {
+  "Status": 0,
+  "Answer": [
+   {
+    "name": "malware.testcategory.com",
+    "type": 1,
+    "data": "0.0.0.0"
+   }
+  ]
+ },
+ "tranco-list.eu": {
+  "ranks": [
+   {
+    "date": "2026-12-17",
+    "rank": 695
+   },
+   {
+    "date": "2026-12-16",
+    "rank": 695
+   }
+  ]
+ },
+ "www.peeringdb.com": {
+  "data": [
+   {
+    "id": 433,
+    "name": "Google LLC",
+    "info_type": "Content",
+    "website": "https://about.google/intl/en/"
+   }
+  ]
+ },
+ "open.kickbox.com": {
+  "disposable": true
+ },
+ "vpic.nhtsa.dot.gov": {
+  "Results": [
+   {
+    "Make": "HONDA",
+    "Model": "Accord",
+    "ModelYear": "2003",
+    "Trim": "EX-V6",
+    "BodyClass": "Coupe",
+    "FuelTypePrimary": "Gasoline",
+    "Manufacturer": "AMERICAN HONDA MOTOR CO., INC.",
+    "PlantCity": "MARYSVILLE",
+    "PlantState": "OHIO",
+    "PlantCountry": "UNITED STATES (USA)"
+   }
+  ]
+ },
+ "nominatim.openstreetmap.org": {
+  "display_name": "Avenue Gustave Eiffel, Quartier du Gros-Caillou, Paris 7e Arrondissement, Paris, Île-de-France, France métropolitaine, 75007, France",
+  "address": {
+   "country_code": "fr"
+  }
+ },
+ "en.wikipedia.org": {
+  "query": {
+   "geosearch": [
+    {
+     "pageid": 9232,
+     "ns": 0,
+     "title": "Eiffel Tower",
+     "lat": 48.85822,
+     "lon": 2.2945,
+     "dist": 20
+    }
+   ]
+  }
+ },
+ "api.open-meteo.com": {
+  "elevation": 36.0,
+  "timezone": "Europe/Paris",
+  "current": {
+   "time": "2026-12-17T12:00",
+   "temperature_2m": 7.4,
+   "cloud_cover": 100,
+   "wind_speed_10m": 9.0
+  },
+  "daily": {
+   "time": [
+    "2026-12-17"
+   ],
+   "sunrise": [
+    "2026-12-17T08:38"
+   ],
+   "sunset": [
+    "2026-12-17T16:54"
+   ]
+  }
+ },
+ "access.redhat.com": {
+  "threat_severity": "Critical",
+  "cvss3": {
+   "cvss3_base_score": "9.8"
+  }
+ },
+ "hash.cymru.com": {
+  "Status": 0,
+  "Answer": [
+   {
+    "name": "44d88612fea8a8f36de82e1278abb02f.hash.cymru.com.",
+    "type": 16,
+    "data": "1798055076 100"
+   }
+  ]
+ },
+ "api.ransomwhe.re": {
+  "result": [
+   {
+    "address": "17TMc2UkVRSga2yYvuxSD9Q1XyB2EPRjTF",
+    "blockchain": "bitcoin",
+    "family": "Netwalker (Mailto)"
+   }
+  ]
+ },
+ "api.usaspending.gov": {
+  "results": [
+   {
+    "Award ID": "W91WAW11F0017",
+    "Recipient Name": "EXAMPLE CORP",
+    "Award Amount": 421016.0,
+    "Awarding Agency": "Department of Defense",
+    "generated_internal_id": "CONT_AWD_W91WAW11F0017"
+   }
+  ]
+ },
+ "api.fdic.gov": {
+  "data": [
+   {
+    "data": {
+     "NAME": "JPMorgan Chase Bank, National Association",
+     "CITY": "Columbus",
+     "STALP": "OH",
+     "ACTIVE": 1,
+     "CERT": 628,
+     "ESTYMD": "01/01/1824"
+    }
+   }
+  ]
+ }
+}

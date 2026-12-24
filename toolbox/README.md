@@ -9,12 +9,12 @@ these files, so this is the only place to add, change or remove a tool.
 
 Everything is free unless it says (paid tool). Courses and books are kept apart, in [education](../education/README.md).
 
-There are never more than 150 tools, so each one has to earn its place. To add one when the list is full, take out a weaker one.
+Every tool has to earn its place. Before you add one, check that nothing here already does the same job.
 
 ## Add a tool
 
-Copy a row in the file where the tool belongs. Then run `python scripts/build_readme.py`, which updates the list in the main README,
-and run the tests.
+Copy a row in the file where the tool belongs. Then run `scripts/build_readme.py`, which updates the list in the main README, and run
+the tests. [Develop](../README.md#develop) shows how to run both.
 
 ```
 | **[Name](https://example.org/ "words people might search for")** | free | What it gives you | do one concrete job <!-- domain `https://example.org/?q={q}` --> |
@@ -27,9 +27,14 @@ and run the tests.
 - **The words in quotes** help the search find the tool. The app does not show them.
 - **Use it to** finishes that sentence with one real situation, in lower case and without a full stop.
 - **The hidden comment** lists the kinds of value the tool accepts, using the names in `app/targets.py`, such as `domain, ip`. If
-  the tool can open with the value already filled in, add the address after the kind, with `{q}` where the value goes.
+  the tool can open with the value already filled in, add the address after the kind, with `{q}` where the value goes. A tool that
+  takes both Bitcoin and Ethereum addresses says `crypto`. If it takes only one of them, write `bitcoin` or `ethereum` instead.
+
+To add a category, make a file like the ones beside it, and add it to the list in that folder's README. The list sets the order of
+the menu. To keep the menus easy to scan, a category has 2 to 7 sub-categories, a sub-category has 2 to 7 tools, and its name has no
+comma. The tests check that too.
 
 Write your own words after trying the tool. Do not copy another person's list. Link to it in
 [education](../education/communities-and-collections.md#collections-by-other-people) instead.
 
-`python scripts/check_links.py` tells you which addresses have moved or died.
+`scripts/check_links.py` tells you which addresses have moved or died.
